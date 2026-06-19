@@ -1,0 +1,517 @@
+---
+title: Lesson 02 · Sound Lab
+layout: ../layouts/LessonLayout.astro
+---
+
+import { MiniRepl } from '../components/MiniRepl';
+import { Box } from '../components/Box';
+import VideoPlayer from '../components/VideoPlayer.astro';
+
+# Lesson 02 · Sound Lab: Build Your Instruments
+
+**Goal:** Design your own synthesizer instruments from scratch using waveforms, envelopes, and filters - then save them for reuse throughout your music.
+
+In Lesson 1, you learned rhythm and groove using drum sounds. But where do those sounds come from? In this lesson, you'll become a **sound designer** - building your own piano, bass, and string instruments from raw waveforms.
+
+## 🎯 What You'll Learn
+
+Think of this lesson as building your toolbox before you build a house. By the end, you'll have:
+
+- **Understanding of waveforms** - The raw shapes that create different tones
+- **Mastery of ADSR envelopes** - How sounds start, sustain, and fade
+- **Filter control** - Shaping brightness and character
+- **Your own instruments** - Piano, bass, and strings you built yourself
+- **Variables** - Save and reuse your sounds without repeating code
+- **Export skills** - Turn your creations into WAV files
+
+**No music theory required!** We're focusing on sound, not scales.
+
+---
+
+## Waveforms: Timbre from Ingredients
+
+Before we build instruments, we need one sound-design idea: **timbre**. Timbre is the character of a sound, and it comes from the *mix of pure tones* inside it.
+
+<VideoPlayer
+  src="/anim/videos/lesson02_waveform_stacks_merged/480p15/Lesson02WaveformStacksMergedScene.mp4"
+  caption="One continuous harmonic stack: sine morphs into square, sawtooth, then triangle while each waveform is heard."
+/>
+
+<VideoPlayer
+  src="/anim/videos/lesson02_waveform_epicycles/480p15/Lesson02WaveformEpicyclesScene.mp4"
+  caption="Epicycles morph from sine to square to sawtooth to triangle while the matching waveform plays."
+/>
+
+<VideoPlayer
+  src="/anim/videos/lesson02_waveform_fft/480p15/Lesson02WaveformFFTScene.mp4"
+  caption="FFT view of sine, square, sawtooth, and triangle: each timbre has a distinct harmonic fingerprint."
+/>
+
+## Part 1: The Raw Material - Waveforms
+
+Every synthesizer sound starts with a **waveform** - the basic shape of the sound wave. Each waveform has its own personality:
+
+<VideoPlayer 
+  src="/anim/videos/lesson02_waveforms/480p15/Lesson02WaveformsScene.mp4"
+  caption="The four basic waveforms: sine, triangle, sawtooth, and square"
+/>
+
+<VideoPlayer 
+  src="/anim/videos/lesson02_waveforms_animated/480p15/lesson02_waveforms_live.mp4"
+  caption="Watch each waveform draw in real-time with an oscillating particle"
+/>
+
+<VideoPlayer 
+  src="/anim/videos/lesson02_oscilloscope/480p15/lesson02_live_scope.mp4"
+  caption="🔴 LIVE: Watch waveforms move like a real oscilloscope - this is what your speakers actually do!"
+/>
+
+| Waveform | Character | Best For |
+|----------|-----------|----------|
+| **Sine** | Pure, smooth, simple | Sub-bass, pure tones, bells |
+| **Triangle** | Soft, warm, gentle | Pads, soft leads, flutes |
+| **Sawtooth** | Bright, buzzy, rich | Leads, brass, strings |
+| **Square** | Hollow, edgy, punchy | Bass, retro sounds, chiptune |
+
+Let's hear them side by side:
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.5)
+
+// Same note, different waveforms
+note("c4")
+  .s("<sine triangle sawtooth square>")
+  .sustain(0.8)
+  .gain(0.6)`}
+/>
+
+**Try it:** Listen to how the exact same note sounds completely different with each waveform.
+
+> **What's happening?**
+> - `note("c4")` plays middle C
+> - `.s("<sine triangle sawtooth square>")` cycles through waveforms
+> - Each waveform has different **harmonics** (overtones) that give it character
+> - Sine is the "purest" - just one frequency, no overtones
+
+<Box>
+
+**Experiment:**
+- Try `note("c3")` (lower) - notice how some waveforms sound different at different pitches
+- Try `note("c5")` (higher) - square waves sound very different up high!
+- Try `"<sine sine sawtooth sine>"` to hear mostly smooth with occasional brightness
+
+</Box>
+
+---
+
+## Part 2: Shaping Time - The ADSR Envelope
+
+A waveform alone is just a continuous tone. To make it feel like a real instrument, we shape **how it starts, sustains, and ends**. This is called the **ADSR envelope**:
+
+<VideoPlayer 
+  src="/anim/videos/lesson02_adsr_dsl/480p15/Lesson02ADSRScene.mp4"
+  caption="🎬 Complete ADSR Guide: The math, the visuals, and the comparison - all with narration"
+/>
+
+| Stage | What It Controls | Musical Effect |
+|-------|-----------------|----------------|
+| **A**ttack | How fast the sound reaches full volume | Slow = pads, strings. Fast = plucks, drums |
+| **D**ecay | How fast it drops from peak to sustain level | Short = percussive. Long = natural fade |
+| **S**ustain | The volume level while holding the note | High = organs. Low = plucks |
+| **R**elease | How long the sound fades after you let go | Short = tight. Long = reverby |
+
+### Fast Attack (Percussive Sound)
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.6)
+
+note("c4 e4 g4 c5")
+  .s("triangle")
+  .attack(0.01)   // Almost instant
+  .decay(0.2)     // Quick drop
+  .sustain(0.3)   // Medium hold
+  .release(0.3)   // Short fade
+  .gain(0.6)`}
+/>
+
+This sounds **plucky** - like a piano or guitar.
+
+### Slow Attack (Pad Sound)
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.4)
+
+note("c4 e4 g4")
+  .s("sawtooth")
+  .attack(0.8)    // Slow fade in
+  .decay(0.3)
+  .sustain(0.6)   // High sustain
+  .release(1.0)   // Long fade out
+  .cutoff(1200)
+  .gain(0.5)`}
+/>
+
+This sounds **lush** - like strings or a synth pad.
+
+<Box>
+
+**Experiment - Identify the Instrument:**
+- `attack(0.01), sustain(0.1)` = Pluck (guitar, harp)
+- `attack(0.01), sustain(0.8)` = Organ (holds forever)
+- `attack(0.5), sustain(0.7)` = Strings (slow swell)
+- `attack(0.01), decay(0.1), sustain(0)` = Drum-like (no sustain)
+
+</Box>
+
+---
+
+## Part 3: Brightness Control - Filters
+
+Filters remove frequencies from your sound. The most common is the **lowpass filter** - it lets low frequencies through and cuts high frequencies.
+
+<VideoPlayer 
+  src="/anim/videos/lesson02_filters/480p15/Lesson02FiltersScene.mp4"
+  caption="Low-pass filter: controlling brightness by removing high frequencies"
+/>
+
+<VideoPlayer 
+  src="/anim/videos/lesson02_oscilloscope/480p15/lesson02_filter_cuts.mp4"
+  caption="🔴 LIVE: See how lowpass filter smooths the waveform by cutting high-frequency harmonics"
+/>
+
+- **High cutoff (3000+)** = Bright, sharp, present
+- **Low cutoff (500-1000)** = Dark, muffled, warm
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.5)
+
+note("c4 e4 g4 c5")
+  .s("sawtooth")
+  .attack(0.01)
+  .decay(0.3)
+  .sustain(0.4)
+  .release(0.5)
+  .lpf("<2000 1000 500 300>")  // Getting darker each cycle
+  .gain(0.6)`}
+/>
+
+**Try it:** Hear how the same notes get progressively darker as the filter closes.
+
+> **What's happening?**
+> - `.lpf()` is the lowpass filter (same as `.cutoff()`)
+> - `<2000 1000 500 300>` cycles through different brightness levels
+> - Lower numbers = less high frequencies = darker sound
+
+<Box>
+
+**Experiment:**
+- Try `.lpf(800)` for a warm, muffled tone (great for bass)
+- Try `.lpf(4000)` for a bright, cutting lead
+- Try `.resonance(5)` to add a "peak" at the cutoff frequency
+
+</Box>
+
+---
+
+## Part 4: Build Your First Instrument - Piano
+
+Now let's combine everything to build a **piano-like sound** from scratch:
+
+<VideoPlayer 
+  src="/anim/videos/lesson02_piano/480p15/Lesson02PianoScene.mp4"
+  caption="Building a piano sound step by step"
+/>
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.6)
+
+// Our custom piano instrument
+note("c4 e4 g4 c5 g4 e4")
+  .s("triangle")
+  .attack(0.01)     // Instant attack (hammer strike)
+  .decay(0.4)       // Quick decay
+  .sustain(0.2)     // Low sustain (piano doesn't hold)
+  .release(0.5)     // Medium release
+  .lpf(2000)        // Warm but clear
+  .gain(0.6)`}
+/>
+
+**What makes it "piano-like"?**
+- Fast attack = hammer hitting string
+- Quick decay = sound dies quickly unless sustained
+- Triangle wave = soft but clear tone
+- Moderate filter = not too bright, not too dark
+
+<Box>
+
+**Tweak Challenge:**
+Try making it sound more like:
+- **Bright piano**: Increase `.lpf(3500)` and use `.s("sawtooth")`
+- **Mellow piano**: Lower `.lpf(1200)` and increase `.sustain(0.4)`
+- **Electric piano**: Add `.resonance(3)` for that "Rhodes" shimmer
+
+</Box>
+
+---
+
+## Part 5: Build a Bass Instrument
+
+Bass needs to be **heavy, focused, and centered**. Let's build one:
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.6)
+
+// Our custom bass instrument
+note("c2 c2 g2 c2")
+  .s("sawtooth")
+  .attack(0.01)     // Punchy attack
+  .decay(0.2)       // Quick decay
+  .sustain(0.6)     // Holds well
+  .release(0.3)     // Tight release
+  .lpf(600)         // Dark - let the lows through
+  .gain(0.7)`}
+/>
+
+**What makes it "bass-like"?**
+- Low notes (c2 = two octaves below middle C)
+- Sawtooth for richness
+- Low filter cutoff keeps it warm and heavy
+- Quick attack for punch
+
+<Box>
+
+**Tweak Challenge:**
+Try making different bass styles:
+- **Sub bass**: `.s("sine").lpf(200)` - pure low end
+- **Funk bass**: `.s("square").lpf(1200)` - punchy and defined  
+- **Wobble bass**: Add `.lpf(sine.range(300, 1200).slow(2))` for movement
+
+</Box>
+
+---
+
+## Part 6: Build a Strings Instrument
+
+Strings have a **slow attack** - they swell into the note:
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.4)
+
+// Our custom strings instrument
+note("c4 e4 g4")
+  .s("sawtooth")
+  .attack(0.6)      // Slow swell
+  .decay(0.3)       // Gentle decay
+  .sustain(0.7)     // Holds nicely
+  .release(1.2)     // Long fade
+  .lpf(2500)        // Warm but present
+  .room(0.4)        // Add space
+  .gain(0.5)`}
+/>
+
+**What makes it "string-like"?**
+- Slow attack = bowing motion
+- High sustain = continuous tone
+- Long release = natural fade
+- Sawtooth = rich harmonics like real strings
+- Reverb = orchestral space
+
+<Box>
+
+**Tweak Challenge:**
+- **Darker strings**: Lower `.lpf(1500)` and increase `.attack(1.0)`
+- **Brighter strings**: Use `.lpf(3500)` 
+- **Layered strings**: Stack two with different octaves (see next section!)
+
+</Box>
+
+---
+
+## Part 7: Save Your Instruments with Variables
+
+Typing all those parameters every time is tedious. Let's **save our instruments** in variables!
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.6)
+
+// Define our instruments once
+const myPiano = p => p.s("triangle")
+  .attack(0.01).decay(0.4).sustain(0.2).release(0.5)
+  .lpf(2000)
+
+const myBass = p => p.s("sawtooth")
+  .attack(0.01).decay(0.2).sustain(0.6).release(0.3)
+  .lpf(600)
+
+const myStrings = p => p.s("sawtooth")
+  .attack(0.6).decay(0.3).sustain(0.7).release(1.2)
+  .lpf(2500).room(0.4)
+
+// Now use them!
+stack(
+  myPiano(note("c4 e4 g4 c5")).gain(0.5),
+  myBass(note("c2 c2 g2 c2")).gain(0.6),
+  myStrings(note("c4 e4 g4")).gain(0.4).slow(2)
+)`}
+/>
+
+**Try it:** Three instruments playing together, each with its own character!
+
+> **What's happening?**
+> - `const myPiano = p => ...` saves the instrument settings in a reusable function
+> - `myPiano(note(...))` applies those settings to a note pattern
+> - Now you can reuse `myPiano` anywhere without retyping everything
+
+<Box>
+
+**💡 Pro tip:** Variables make your code:
+- **Shorter** - define once, use many times
+- **Clearer** - `myBass` is easier to read than 6 lines of parameters
+- **Flexible** - change the sound once, it updates everywhere
+
+</Box>
+
+---
+
+## Part 8: Layer Sounds for Richness
+
+Professional sounds often layer multiple waveforms. Let's build a **rich pad** by layering:
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.4)
+
+// Layered pad instrument
+const richPad = p =>
+  stack(
+    // Layer 1: Smooth foundation
+    p.s("sine").attack(0.5).decay(0.3).sustain(0.6).release(1.0).gain(0.4),
+    // Layer 2: Warm body  
+    p.s("triangle").attack(0.6).decay(0.3).sustain(0.5).release(1.0).lpf(1800).gain(0.3),
+    // Layer 3: Bright shimmer
+    p.s("sawtooth").attack(0.8).decay(0.4).sustain(0.4).release(1.2).lpf(2500).gain(0.2)
+  )
+
+richPad(note("c4 e4 g4"))
+  .room(0.5)
+  .slow(2)`}
+/>
+
+**What makes it sound so full?**
+- **Sine** provides pure, clean low-mid
+- **Triangle** adds warmth without harshness
+- **Sawtooth** (filtered) adds subtle brightness
+- Different attack times create a "blooming" effect
+
+<Box>
+
+**Experiment:**
+- Remove one layer at a time to hear its contribution
+- Try adding `.add(12)` to one layer for octave shimmer
+- Try different `.room()` values for more or less space
+
+</Box>
+
+---
+
+## Part 9: Export Your Sound to WAV
+
+Once you've created a sound you love, you can **export it** as a WAV file to use in other software or share with others.
+
+In the Strudel REPL (strudel.cc), you can:
+
+1. **Record your pattern**: Click the record button ⏺️
+2. **Let it play** for as long as you want
+3. **Stop recording**: Click again to stop
+4. **Download**: It saves as a WAV file
+
+You can also use the `rec` function in code:
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.6)
+
+// Your instrument playing a pattern
+note("c4 e4 g4 c5 g4 e4 c4")
+  .s("triangle")
+  .attack(0.01).decay(0.4).sustain(0.2).release(0.5)
+  .lpf(2000)
+  .gain(0.6)
+
+// To record: use the record button in the REPL
+// or visit strudel.cc/learn/samples to learn about recording`}
+/>
+
+<Box>
+
+**💡 Export Ideas:**
+- **Sample pack**: Record different one-shot sounds (single notes)
+- **Loops**: Record a full pattern as a reusable loop
+- **Textures**: Record ambient pads for use in a DAW
+- **Share**: Send your WAV files to friends!
+
+</Box>
+
+---
+
+## Sound Design Cheat Sheet
+
+Here's a quick reference for building common sounds:
+
+| Instrument | Waveform | Attack | Decay | Sustain | Release | Filter |
+|------------|----------|--------|-------|---------|---------|--------|
+| **Piano** | Triangle | 0.01 | 0.4 | 0.2 | 0.5 | 2000 |
+| **Bass** | Sawtooth | 0.01 | 0.2 | 0.6 | 0.3 | 600 |
+| **Strings** | Sawtooth | 0.6 | 0.3 | 0.7 | 1.2 | 2500 |
+| **Pluck** | Triangle | 0.01 | 0.1 | 0.1 | 0.3 | 1500 |
+| **Pad** | Sine+Saw | 0.5 | 0.3 | 0.6 | 1.0 | 1800 |
+| **Lead** | Sawtooth | 0.01 | 0.2 | 0.5 | 0.4 | 3000 |
+| **Sub** | Sine | 0.02 | 0.1 | 0.8 | 0.5 | 200 |
+| **Bell** | Triangle | 0.01 | 0.8 | 0.0 | 1.5 | 4000 |
+
+---
+
+## What You Learned
+
+Congratulations! You're now a **sound designer**. You can build instruments from scratch:
+
+### 🎛️ Core Concepts
+✅ **Waveforms** - Sine, triangle, sawtooth, square = different raw tones
+✅ **ADSR** - Attack, decay, sustain, release = how sounds evolve over time
+✅ **Filters** - `.lpf()` controls brightness
+
+### 🎹 Your Instrument Collection
+✅ **Piano** - Fast attack, low sustain, triangle wave
+✅ **Bass** - Low notes, dark filter, punchy attack
+✅ **Strings** - Slow attack, long release, rich sawtooth
+
+### 💾 Productivity Skills
+✅ **Variables** - Save instruments with `const mySound = p => ...`
+✅ **Reuse** - Apply with `.mySound()`
+✅ **Layering** - Combine waveforms for richer sounds
+✅ **Export** - Save your creations as WAV files
+
+**Big idea:** You don't need expensive sample libraries. With a waveform and some knobs, you can build any sound you imagine!
+
+---
+
+## Wrap-Up & Next Steps
+
+You now have a toolbox of instruments you built yourself. In the next lesson, you'll use these instruments to create **melodies** - turning raw notes into memorable musical phrases.
+
+**Coming up in Lesson 3:** Melodic Storytelling - notes, scales, and automation
+
+<Box>
+
+**Before moving on, try this challenge:**
+Build ONE more instrument of your choice (flute? organ? bell?) and save it in a variable. Use it to play a simple pattern. Share your code in the comments!
+
+</Box>

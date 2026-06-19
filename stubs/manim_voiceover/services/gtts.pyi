@@ -1,0 +1,3 @@
+from typing import Any
+
+def synthesize(text: str, **kwargs: Any) -> Any: ...

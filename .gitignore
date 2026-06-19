@@ -1,0 +1,12 @@
+node_modules/
+.cache/
+public/*
+!public/anim/
+public/anim/*
+!public/anim/changelogs/
+!public/anim/changelogs/**
+media/
+dist/
+__pycache__/
+.env
+data/video_sessions/test-*.json

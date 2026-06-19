@@ -1,0 +1,24 @@
+# Prevent large or unnecessary files from bloating the Docker build context
+.git
+.gitignore
+node_modules
+dist
+npm-debug.log*
+*.log
+.tmp
+.temp
+.cache
+.vscode
+.idea
+.DS_Store
+coverage
+.env
+.env.*
+
+# Large media/animation files (served separately or via volume mount)
+public/anim/videos
+media
+anim
+__pycache__
+*.pyc
+logs

@@ -1,0 +1,21 @@
+:root {
+  --background: #1a1a1a;
+  --foreground: #f0f0f0;
+  --lineHighlight: #333;
+}
+
+.bg-background {
+  background-color: var(--background);
+}
+
+.bg-lineHighlight {
+  background-color: var(--lineHighlight);
+}
+
+.text-foreground {
+  color: var(--foreground);
+}
+
+.border-lineHighlight {
+  border-color: var(--lineHighlight);
+}

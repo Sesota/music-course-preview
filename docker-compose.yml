@@ -1,0 +1,48 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NODE_IMAGE: node:22-alpine
+        COPILOT_AGENT_URL: http://video-agent:9915
+    networks:
+      - club-net
+    volumes:
+      - ./public/anim/videos:/app/dist/client/anim/videos:ro
+    restart: unless-stopped
+    container_name: music-course-web
+    environment:
+      - COPILOT_AGENT_URL=http://video-agent:9915
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - video-agent
+
+  video-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile.video-agent
+    networks:
+      - club-net
+    volumes:
+      # Mount the copilot-sdk Python package for import (adjust to your path)
+      - ./vendor/copilot:/usr/local/lib/python3.12/site-packages/copilot:ro
+      # Mount project root so the agent can read specs and render videos
+      - .:/workspace:rw
+      # Persist session data across restarts
+      - ./data/video_sessions:/app/data/video_sessions
+    restart: unless-stopped
+    container_name: music-course-video-agent
+    environment:
+      - COPILOT_CLI_URL=host.docker.internal:9920
+      - COPILOT_MODEL=gpt-5-mini
+      - COPILOT_TIMEOUT_SECONDS=900
+      - VIDEO_AGENT_API_KEY=${VIDEO_AGENT_API_KEY:-}
+      - HOST_PROJECT_ROOT=/workspace
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+networks:
+  club-net:
+    external: true

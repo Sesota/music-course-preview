@@ -1,0 +1,120 @@
+---
+title: Appendix · Songs
+layout: ../layouts/MainLayout.astro
+---
+
+import { MiniRepl } from '../components/MiniRepl';
+import { Box } from '../components/Box';
+
+# Appendix · Songs
+
+
+This page hosts short song sketches implemented as Strudel patterns. These are interactive REPL examples (no videos) so you can play, tweak, and remix the material directly in the browser.
+
+---
+
+## Chopin — Nocturne (excerpt)
+
+Below is a short, playable excerpt from Frédéric Chopin's Nocturne in E-flat major, Op. 9 No. 2 (public domain). The goal here is to capture the melodic contour and start with a synth instrument whose ADSR resembles a piano — later you can layer beats and electronic textures on top.
+
+<MiniRepl
+  client:visible
+  tune={`// Chopin — Nocturne Op.9 No.2 (E-flat Major)
+// 12/8 time signature (4 dotted-quarter beats per measure)
+
+// 1. Piano-like synth patch
+const piano = (p) => p.s("triangle")
+  .lpf(1500).lpq(2)
+  .attack(0.005).decay(0.3).sustain(0.2).release(1.5)
+
+// 2. Tempo: 1 cycle = 1 measure (12/8)
+setcps(0.3) 
+
+// 3. Left Hand Accompaniment
+// Chromatic offsets from Eb: 0=Eb 2=F 4=G 5=Ab 7=Bb 11=D 12=Eb'
+// Bass note labels: Eb2 | D2
+const bass = piano(
+  n("0@12 11@12").scale("Eb:chromatic").transpose(-12)
+).gain(0.48)
+
+// Chord note labels: [G3 Bb3 Eb4] x3 | [F3 Ab3 Bb3] x3
+const chords = piano(
+  n("~@3 [4,7,12]@3 [4,7,12]@3 [4,7,12]@3 ~@3 [2,5,7]@3 [2,5,7]@3 [2,5,7]@3")
+    .scale("Eb:chromatic")
+).gain(0.42)
+
+// 4. Right Hand Melody
+// Melody note labels: Bb4 G4 | F4 G4 Ab4 Bb4 C5 | C5 Bb4 | A4 Bb4 C5 Bb4
+const melody = piano(
+  n("7@3 4@3 2 4 5 7 9@2 9@3 7@3 6 7 9 7")
+    .scale("Eb:chromatic")
+    .transpose(12)
+).gain(0.8)
+
+// 5. Combine hands
+stack(
+  bass,
+  chords,
+  melody
+).slow(2)`}
+/>
+
+<Box>
+- Tip: Press play, then try changing `.s("triangle")` to `.s("sawtooth")` for a brighter tone, or tweak ADSR values to taste.
+- This excerpt is intentionally short; use it as a starting point for arranging the full piece.
+</Box>
+
+---
+
+## Remix Sketch — Beats + Electro Texture
+
+Here's a simple remix scaffold that layers a drum loop and an electronic synth pad beneath the Chopin melody. It's a starting point for an "electro-nocturne" remix — swap samples, change the synth, or add effects to shape the sound.
+
+<MiniRepl
+  client:visible
+  tune={`// Remix sketch: chopin melody + beat + electro pad
+const piano = p => p.s("triangle")
+  .attack(0.01).decay(0.4).sustain(0.18).release(0.6).lpf(2200)
+
+const electroPad = p => p.s("sawtooth")
+  .attack(0.4).decay(0.6).sustain(0.5).release(1.2)
+  .lpf(2000).room(0.35).gain(0.35)
+
+setcps(0.7)
+
+// Melody note labels: Bb4 G4 F4 G4 Ab4 Bb4 C5
+const melody = piano(
+  n("7@3 4@3 2 4 5 7 9@2").scale("Eb:chromatic").transpose(12)
+).gain(0.8)
+
+// Simple percussive synth beat (no external samples)
+// Note: for sine-based synths, higher gain may be needed (e.g. 5) to be audible
+const kick = p => p.s("sine").attack(0.001).decay(0.18).sustain(0).release(0.01).gain(5).lpf(400)
+const hat = p => p.s("triangle").attack(0.001).decay(0.05).sustain(0).release(0.01).gain(0.25).lpf(5000)
+
+const beat = stack(
+  kick(n("-12 ~ -12 ~")).slow(1),
+  hat(n("~ ~ 7 ~")).scale("Eb:major").slow(1.05)
+)
+
+// Pattern stack: pad (slow), melody, beat (steady)
+stack(
+  electroPad(n("4 11 7").scale("Eb:chromatic")).slow(2),
+  melody,
+  beat
+)`}
+/>
+
+<Box>
+- Percussion is implemented using synth-only patterns (sine/triangle) so examples work offline; swap to sample-driven patterns if you later add local sample files.
+- Try automating `.lpf()` or adding `.resonance()` on the `electroPad` for movement.
+</Box>
+
+---
+
+If you'd like, I can:
+- Add the full Nocturne arrangement (left-hand accompaniment + right-hand melody) as separate REPLs,
+- Pre-bake/export a WAV of the remix scaffold with `scripts/export_strudel_audio.mjs`, or
+- Tweak ADSR/filters to more closely emulate acoustic piano or a particular synth.
+
+Which would you like next?

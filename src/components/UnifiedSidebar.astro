@@ -1,0 +1,426 @@
+---
+// UnifiedSidebar.astro - Combines navigation and TOC in a single left sidebar
+const { headings } = Astro.props;
+const currentPath = Astro.url.pathname;
+
+const lessonNavItems = [
+  { href: '/', label: 'Home' },
+  { href: '/lesson-01-groove', label: 'Lesson 01: Groove' },
+  { href: '/lesson-02-sound-lab', label: 'Lesson 02: Sound Lab' },
+  { href: '/lesson-03-melody', label: 'Lesson 03: Melody' },
+  { href: '/lesson-04-harmony', label: 'Lesson 04: Harmony' },
+  { href: '/songs', label: '📚 Appendix: Songs' },
+  { href: '/appendix-sounds', label: '📚 Appendix: Sounds' },
+  { href: '/lesson-appendix-tuning', label: '📚 Appendix: Tuning' },
+];
+---
+
+<aside class="unified-sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <button class="close-btn" id="closeSidebar" aria-label="Close sidebar">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+    <h3 class="site-title">Music Course</h3>
+  </div>
+
+  <nav class="sidebar-nav">
+    <!-- Lessons Navigation Section -->
+    <div class="nav-section">
+      <button class="nav-section-toggle" data-section="lessons">
+        <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+          <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/>
+        </svg>
+        <span class="section-title">Lessons</span>
+      </button>
+      <ul class="nav-list" data-section-content="lessons">
+        {lessonNavItems.map(item => (
+          <li class="nav-item">
+            <a 
+              href={item.href} 
+              class:list={['nav-link', { active: currentPath === item.href }]}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <!-- Table of Contents Section (if headings exist) -->
+    {headings && headings.length > 0 && (
+      <div class="nav-section">
+        <button class="nav-section-toggle" data-section="toc">
+          <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/>
+          </svg>
+          <span class="section-title">On This Page</span>
+        </button>
+        <ul class="toc-list" data-section-content="toc">
+          {headings
+            .filter(h => h.depth >= 2 && h.depth <= 3)
+            .map(heading => (
+              <li class={`toc-item depth-${heading.depth}`}>
+                <a href={`#${heading.slug}`} class="toc-link">
+                  {heading.text}
+                </a>
+              </li>
+            ))}
+        </ul>
+      </div>
+    )}
+  </nav>
+</aside>
+
+<!-- Mobile hamburger button -->
+<button class="hamburger-btn" id="hamburger" aria-label="Open menu">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <line x1="3" y1="6" x2="21" y2="6"></line>
+    <line x1="3" y1="12" x2="21" y2="12"></line>
+    <line x1="3" y1="18" x2="21" y2="18"></line>
+  </svg>
+</button>
+
+<!-- Overlay for mobile -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<style>
+  /* Sidebar container */
+  .unified-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 280px;
+    height: 100vh;
+    background: #2a2a2a;
+    border-right: 1px solid #444;
+    overflow-y: auto;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.3s ease;
+  }
+
+  .sidebar-header {
+    padding: 1.5rem 1rem;
+    border-bottom: 1px solid #444;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: #2a2a2a;
+    z-index: 10;
+  }
+
+  .site-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .close-btn {
+    display: none;
+    background: none;
+    border: none;
+    color: #ccc;
+    cursor: pointer;
+    padding: 0.5rem;
+    margin: -0.5rem;
+    border-radius: 4px;
+    transition: all 0.2s;
+  }
+
+  .close-btn:hover {
+    background: #3a3a3a;
+    color: #fff;
+  }
+
+  .sidebar-nav {
+    flex: 1;
+    padding: 1rem;
+  }
+
+  /* Navigation sections */
+  .nav-section {
+    margin-bottom: 1.5rem;
+  }
+
+  .nav-section-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: none;
+    border: none;
+    color: #999;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    padding: 0.5rem;
+    margin-bottom: 0.5rem;
+    border-radius: 4px;
+    transition: all 0.2s;
+  }
+
+  .nav-section-toggle:hover {
+    color: #ccc;
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .chevron {
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .nav-section-toggle[aria-expanded="false"] .chevron {
+    transform: rotate(-90deg);
+  }
+
+  .section-title {
+    flex: 1;
+    text-align: left;
+  }
+
+  /* Navigation lists */
+  .nav-list,
+  .toc-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: none;
+  }
+
+  .nav-list[data-expanded="true"],
+  .toc-list[data-expanded="true"] {
+    display: block;
+  }
+
+  .nav-item {
+    margin: 0;
+  }
+
+  .nav-link {
+    display: block;
+    padding: 0.625rem 0.75rem;
+    color: #ccc;
+    text-decoration: none;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+    font-size: 0.95rem;
+  }
+
+  .nav-link:hover {
+    color: #5cb3ff;
+    background: rgba(92, 179, 255, 0.1);
+    text-decoration: none;
+  }
+
+  .nav-link.active {
+    color: #5cb3ff;
+    background: rgba(92, 179, 255, 0.15);
+    font-weight: 500;
+  }
+
+  /* TOC items */
+  .toc-item {
+    margin: 0;
+    line-height: 1.4;
+  }
+
+  .toc-item.depth-2 {
+    margin-top: 0.5rem;
+  }
+
+  .toc-item.depth-3 {
+    margin-left: 1rem;
+    font-size: 0.9em;
+  }
+
+  .toc-link {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    color: #ccc;
+    text-decoration: none;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+    font-size: 0.9rem;
+  }
+
+  .toc-link:hover {
+    color: #5cb3ff;
+    background: rgba(92, 179, 255, 0.1);
+    text-decoration: none;
+  }
+
+  .toc-link.active {
+    color: #5cb3ff;
+    background: rgba(92, 179, 255, 0.15);
+    font-weight: 500;
+  }
+
+  /* Hamburger button (hidden on desktop) */
+  .hamburger-btn {
+    display: none;
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    z-index: 999;
+    background: #2a2a2a;
+    border: 1px solid #444;
+    color: #fff;
+    padding: 0.75rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .hamburger-btn:hover {
+    background: #3a3a3a;
+  }
+
+  /* Overlay */
+  .sidebar-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 999;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .sidebar-overlay.active {
+    opacity: 1;
+  }
+
+  /* Scrollbar styling */
+  .unified-sidebar::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .unified-sidebar::-webkit-scrollbar-track {
+    background: #1a1a1a;
+  }
+
+  .unified-sidebar::-webkit-scrollbar-thumb {
+    background: #444;
+    border-radius: 3px;
+  }
+
+  .unified-sidebar::-webkit-scrollbar-thumb:hover {
+    background: #555;
+  }
+
+  /* Mobile styles */
+  @media (max-width: 768px) {
+    .unified-sidebar {
+      transform: translateX(-100%);
+    }
+
+    .unified-sidebar.active {
+      transform: translateX(0);
+    }
+
+    .close-btn {
+      display: block;
+    }
+
+    .hamburger-btn {
+      display: block;
+    }
+
+    .sidebar-overlay.active {
+      display: block;
+    }
+  }
+</style>
+
+<script>
+  // Sidebar toggle functionality
+  const sidebar = document.getElementById('sidebar');
+  const hamburger = document.getElementById('hamburger');
+  const closeSidebar = document.getElementById('closeSidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+
+  function openSidebar() {
+    sidebar?.classList.add('active');
+    overlay?.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeSidebarFn() {
+    sidebar?.classList.remove('active');
+    overlay?.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  hamburger?.addEventListener('click', openSidebar);
+  closeSidebar?.addEventListener('click', closeSidebarFn);
+  overlay?.addEventListener('click', closeSidebarFn);
+
+  // Section toggle (accordion) functionality
+  const sectionToggles = document.querySelectorAll('.nav-section-toggle');
+  
+  sectionToggles.forEach(toggle => {
+    const sectionName = toggle.getAttribute('data-section');
+    const content = document.querySelector(`[data-section-content="${sectionName}"]`);
+    
+    // Start expanded by default
+    toggle.setAttribute('aria-expanded', 'true');
+    content?.setAttribute('data-expanded', 'true');
+
+    toggle.addEventListener('click', () => {
+      const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', (!isExpanded).toString());
+      content?.setAttribute('data-expanded', (!isExpanded).toString());
+    });
+  });
+
+  // TOC active state based on scroll position
+  document.addEventListener('DOMContentLoaded', () => {
+    const tocLinks = document.querySelectorAll('.toc-link');
+    const headings = Array.from(document.querySelectorAll('h2, h3')).filter(h => h.id);
+
+    if (tocLinks.length === 0 || headings.length === 0) return;
+
+    const observerOptions = {
+      rootMargin: '-100px 0px -66%',
+      threshold: 0
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.id;
+          tocLinks.forEach(link => {
+            if (link.getAttribute('href') === `#${id}`) {
+              tocLinks.forEach(l => l.classList.remove('active'));
+              link.classList.add('active');
+            }
+          });
+        }
+      });
+    }, observerOptions);
+
+    headings.forEach(heading => observer.observe(heading));
+  });
+
+  // Close sidebar on navigation (mobile)
+  const navLinks = document.querySelectorAll('.nav-link, .toc-link');
+  navLinks.forEach(link => {
+    link.addEventListener('click', () => {
+      if (window.innerWidth <= 768) {
+        closeSidebarFn();
+      }
+    });
+  });
+</script>

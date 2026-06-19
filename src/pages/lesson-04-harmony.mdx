@@ -1,0 +1,892 @@
+---
+title: Lesson 04 · Harmony
+layout: ../layouts/LessonLayout.astro
+---
+
+import { MiniRepl } from '../components/MiniRepl';
+import { Box } from '../components/Box';
+import VideoPlayer from '../components/VideoPlayer.astro';
+
+# Lesson 04 · Harmony
+
+**Goal:** Learn to build chords, create progressions, and craft bass lines that support your melodies.
+
+In this lesson, you'll discover how multiple notes working together create harmony - the emotional foundation of music. You'll use the instruments you built in the Sound Lab to voice chords, create progressions that tell stories, and write bass lines that glue everything together.
+
+## 🎯 What You'll Learn
+
+In the previous lessons, you mastered **rhythm** (Lesson 1), **sound design** (Lesson 2), and **melody** (Lesson 3). Now we're adding the final pillar: **harmony**.
+
+Think of music like cooking:
+- **Rhythm** = the timing and heat (when things happen)
+- **Sound design** = your kitchen tools (how things sound)
+- **Melody** = the main ingredient (the featured flavor)
+- **Harmony** = the supporting ingredients (what makes it rich and complete)
+
+By the end of this lesson, you'll understand:
+
+- How to build chords from scales
+- How to create chord progressions that evoke emotions
+- How to write bass lines that anchor your music
+- How to layer pads, arpeggios, and bass together
+
+**No music theory required!** If you can count to 7 and hear when things sound "happy" or "sad," you're ready.
+
+---
+
+## Understanding Harmony: Notes Working Together
+
+Before we build chords, let's understand what harmony actually is.
+
+**What's harmony?** When you play two or more different notes **at the same time**, you create harmony. Some combinations sound pleasant (consonant), others sound tense (dissonant).
+
+**The science**: When two notes play together, their sound waves interact. Notes whose frequencies have simple mathematical relationships sound "good" together. Don't worry about the math - your ears already know!
+
+**Three types of harmony:**
+1. **Chords** - Multiple notes played simultaneously (like pressing 3 piano keys at once)
+2. **Arpeggios** - Chord notes played one after another (broken chords)
+3. **Bass lines** - Low notes that support and define the harmony
+
+<Box>
+
+**Musical insight:** Almost all Western music since the 1600s is built on harmony. From Bach to The Beatles to Beyoncé - chords create the emotional landscape!
+
+</Box>
+
+---
+
+## Step 1: Your First Chord (Triad)
+
+Let's start by playing the simplest type of chord - a **triad** (3 notes).
+
+<VideoPlayer
+  src="/anim/videos/lesson03_triad/480p15/Lesson03TriadScene.mp4"
+  caption="Visualizing a triad: three scale notes (0-2-4) stacked to form a stable chord"
+/>
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.5)
+
+const myPiano = p => p.s("triangle")
+  .attack(0.01).decay(0.4).sustain(0.2).release(0.5)
+  .lpf(2000)
+
+myPiano(n("0 2 4").scale("C:major").transpose(12))
+  .gain(0.6)`}
+/>
+
+**Try it:**
+1. Click ▶️ to hear it play
+2. Listen to how the three notes sound when played together
+3. Notice it feels "complete" and stable - this is a C major chord!
+
+> **What's happening?**
+> - `n("0 2 4").scale("C:major").transpose(12)` plays the C major triad
+> - Those degrees map to C–E–G in C major
+> - It is built by stacking every other note in the scale (0 → 2 → 4)
+> - This creates a **major triad** - the most common chord in music!
+> - **Major triads** sound bright, happy, stable
+
+**Real-world analogy**: Think of a chord like a three-legged stool - all three notes support each other and create stability.
+
+<Box>
+
+**Experiment:**
+- Try `n("0 2 4 6").scale("C:major").transpose(12)` for a maj7 chord
+- Try `n("1 3 5").scale("C:major").transpose(12)` for a D minor chord
+- Try `n("0 ~ 2 ~ 4 ~").scale("C:major").transpose(12)` to arpeggiate the chord
+- Try swapping `myPiano` for `myStrings` if you want a smoother pad tone
+
+</Box>
+
+<Box>
+
+**Sound Lab palette reminder:**
+- `myPiano` = fast attack, low sustain (clear chord stabs)
+- `myStrings` = slow attack, long release (pads)
+- `myBass` = low-pass sawtooth (warm foundation)
+
+</Box>
+
+---
+
+## Step 2: Major vs Minor Chords
+
+Let's explore the two most important chord types: **major** (happy) and **minor** (sad).
+
+<VideoPlayer
+  src="/anim/videos/lesson03_major_minor/480p15/Lesson03MajorMinorScene.mp4"
+  caption="Comparing major vs minor: one note changes and the whole mood shifts"
+/>
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.5)
+
+const myPiano = p => p.s("triangle")
+  .attack(0.01).decay(0.4).sustain(0.2).release(0.5)
+  .lpf(2000)
+
+stack(
+  // Major chord (happy)
+  myPiano(n("0 2 4").scale("C:major").transpose(12)).gain(0.5),
+  
+  // After 2 cycles, switch to minor (sad)
+  myPiano(n("0 2 4").scale("C:minor").transpose(12)).gain(0.5).late(2)
+)`}
+/>
+
+**Try it:**
+Listen carefully - the first chord sounds bright and uplifting, the second sounds darker and more emotional.
+
+> **What's happening?**
+> - Both use the same **shape** (0–2–4), but the middle note changes
+> - Major triad = C–E–G (happy!)
+> - Minor triad = C–Eb–G (sad!)
+> - The only difference is the **middle note** (E vs Eb = one semitone lower)
+> - `.late(2)` delays the minor chord by 2 cycles so they play sequentially
+> - That one tiny change creates a completely different emotion!
+
+**Musical context**: 
+- **Major** = weddings, celebrations, triumph (The Beatles - "Here Comes the Sun")
+- **Minor** = sadness, longing, drama (Radiohead - "Creep")
+
+<Box>
+
+**Experiment:**
+- Try `n("0 2 4 6").scale("C:major").transpose(12)` for a maj7 chord
+- Try `n("1 3 5").scale("C:major").transpose(12)` for a D minor chord
+- Try `n("0 2 4").scale("C:minor").transpose(12)` for a darker mood
+- Try `n("0 2 4").scale("C:major").transpose(12).slow(2)` for longer, sustained chords
+
+</Box>
+
+---
+
+## Step 3: Playing Chords Simultaneously (Pad Sound)
+
+Instead of a sequence, let's stack the notes to play **at the same time** - this creates a sustained "pad" sound.
+
+<VideoPlayer
+  src="/anim/videos/lesson03_pad_chord/480p15/Lesson03PadChordScene.mp4"
+  caption="Stacking notes at once to create a sustained pad chord"
+/>
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.5)
+
+const myStrings = p => p.s("sawtooth")
+  .attack(0.6).decay(0.3).sustain(0.7).release(1.2)
+  .lpf(2500)
+
+stack(
+  myStrings(n("0").scale("C:major").transpose(12)).gain(0.4),
+  myStrings(n("2").scale("C:major").transpose(12)).gain(0.4),
+  myStrings(n("4").scale("C:major").transpose(12)).gain(0.4)
+)
+.room(0.4)`}
+/>
+
+**Try it:**
+Now it sounds like a chord held by a keyboard or strings - full and rich!
+
+> **What's happening?**
+> - We use **three separate `n()` patterns** inside `stack()`
+> - Each plays **one note** of the chord: 0 (C), 2 (E), 4 (G)
+> - `stack()` plays them **simultaneously**, creating a true chord
+> - `myStrings` uses a filtered sawtooth so the pad stays smooth and warm
+> - `.room(0.4)` adds **reverb** - makes it sound spacious, like in a concert hall
+> - Together they create a **pad** - a sustained harmonic background
+
+**Real-world analogy**:
+- Sequential notes (Step 1) = like typing words letter by letter
+- Stacked notes (this step) = like saying the whole word at once!
+
+<Box>
+
+**Experiment:**
+- Try adding a 4th note: `n("6").scale("C:major").transpose(12)` for a 7th chord
+- Try `.room(0.8)` for huge cathedral reverb
+- Try swapping `myStrings` for `myPiano` if you want a tighter chord attack
+- Try `.cutoff(sine.range(500, 2000).slow(4))` to automate the brightness
+
+</Box>
+
+---
+
+## Step 4: Building a Chord Progression
+
+Single chords are nice, but **progressions** (sequences of chords) tell stories. Let's create the famous **I-V-vi-IV** progression - used in thousands of pop songs!
+
+<VideoPlayer
+  src="/anim/videos/lesson03_progression/480p15/Lesson03ProgressionScene.mp4"
+  caption="Watching four chords rotate to form the classic I-V-vi-IV progression"
+/>
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.5)
+
+const myStrings = p => p.s("sawtooth")
+  .attack(0.6).decay(0.3).sustain(0.7).release(1.2)
+  .lpf(2500)
+
+stack(
+  myStrings(n("<0 4 5 3>")).gain(0.35),
+  myStrings(n("<2 6 0 5>")).gain(0.35),
+  myStrings(n("<4 1 2 0>")).gain(0.35)
+)
+.scale("C:major").transpose(12)
+.room(0.4)
+.slow(2)`}
+/>
+
+**Try it:**
+This is the progression from "Let It Be," "Don't Stop Believin'," "Poker Face," and hundreds more!
+
+> **What's happening?**
+> - `< >` creates **alternation** - each chord lasts one cycle
+> - **Four chords** in the progression:
+>   - **Chord 1**: 0-2-4 (C major) = I chord (home)
+>   - **Chord 2**: 4-6-1 (G major) = V chord (tension, wants to go home)
+>   - **Chord 3**: 5-0-2 (A minor) = vi chord (emotional, reflective)
+>   - **Chord 4**: 3-5-0 (F major) = IV chord (lift, anticipation)
+> - `.slow(2)` makes each chord last **2 cycles** (longer, more space to breathe)
+> - This creates the classic **pop progression** - movement from home, tension, resolution
+
+**Why this works**: 
+- I = home (stable)
+- V = away from home (tension)
+- vi = somewhere new (emotional color)
+- IV = preparing to return home
+
+<Box>
+
+**Experiment:**
+- Try different orders: `<0 3 5 4>` for I-IV-vi-V
+- Try all minor: `.scale("A:minor").transpose(12)` with same numbers
+- Try `.slow(4)` for really slow, cinematic changes
+- Try adding a 7th to each chord: add `n("<6 3 4 2>").scale("C:major").transpose(12)` with lower gain
+
+**Famous progressions to try:**
+- **I-IV-V** (`<0 3 4>`): Blues, rock & roll
+- **i-VII-VI-V** (`<0 6 5 4>` in minor): Andalusian cadence, flamenco
+- **I-vi-IV-V** (`<0 5 3 4>`): '50s doo-wop
+- **ii-V-I** (`<1 4 0>`): Jazz standard ending
+
+</Box>
+
+---
+
+## Step 5: Adding a Bass Line
+
+Every chord progression needs a foundation. Let's add a **bass line** that follows the chord roots.
+
+<VideoPlayer
+  src="/anim/videos/lesson03_bass_line/480p15/Lesson03BassLineScene.mp4"
+  caption="Adding a bass line underneath the chords to anchor the harmony"
+/>
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.5)
+
+const myStrings = p => p.s("sawtooth")
+  .attack(0.6).decay(0.3).sustain(0.7).release(1.2)
+  .lpf(2500)
+
+const myBass = p => p.s("sawtooth")
+  .attack(0.01).decay(0.2).sustain(0.6).release(0.3)
+  .lpf(600)
+
+stack(
+  // Pad (chords)
+  stack(
+    myStrings(n("<0 4 5 3>")).gain(0.3),
+    myStrings(n("<2 6 0 5>")).gain(0.3),
+    myStrings(n("<4 1 2 0>")).gain(0.3)
+  )
+  .room(0.4)
+  .slow(2),
+  
+  // Bass line
+  myBass(n("<0 4 5 3>")
+    )
+    .add(-12)
+    .gain(0.6)
+    .cutoff(800)
+    .slow(2)
+)
+.scale("C:major").transpose(12)`}
+/>
+
+**Try it:**
+Now it sounds complete - the bass anchors everything and makes it feel full and powerful!
+
+> **What's happening?**
+> - Bass plays the **root notes** of each chord (0, 4, 5, 3)
+> - `.add(-12)` drops it **one octave lower** (12 semitones = 1 octave)
+> - `.cutoff(800)` removes high frequencies - bass should be warm and round, not bright
+> - Bass uses the **same rhythm** as chord changes (`.slow(2)`)
+> - `myBass` uses filtered sawtooth so the low end stays warm and focused
+> - Together, pad + bass = **harmonic foundation**
+
+**Production insight**: In most music, bass does two jobs:
+1. **Harmonic**: Defines what chord we're on (the root note)
+2. **Rhythmic**: Creates groove and pulse with drums
+
+<Box>
+
+**Experiment:**
+- Try `.add(-24)` for super-deep bass if your system handles it
+- Try defining a `subBass` with `s("sine")` and a low filter for ultra-clean low end
+- Try `n("<0!4 4!4 5!4 3!4>")` to repeat each bass note 4 times (`.slow(8)`)
+
+</Box>
+
+---
+
+## Step 6: Creating a Walking Bass Line
+
+Instead of holding one note per chord, let's make the bass **walk** between chord tones!
+
+<VideoPlayer
+  src="/anim/videos/lesson03_walking_bass/480p15/Lesson03WalkingBassScene.mp4"
+  caption="Walking bass lines: stepwise motion connecting each chord change"
+/>
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.5)
+
+const myStrings = p => p.s("sawtooth")
+  .attack(0.6).decay(0.3).sustain(0.7).release(1.2)
+  .lpf(2500)
+
+const myBass = p => p.s("sawtooth")
+  .attack(0.01).decay(0.2).sustain(0.6).release(0.3)
+  .lpf(600)
+
+stack(
+  // Pad
+  stack(
+    myStrings(n("<0 4 5 3>")).gain(0.3),
+    myStrings(n("<2 6 0 5>")).gain(0.3),
+    myStrings(n("<4 1 2 0>")).gain(0.3)
+  )
+  .room(0.4)
+  .slow(2),
+  
+  // Walking bass
+  myBass(n("<0 1 2 3> <4 5 6 4> <5 6 0 5> <3 4 5 3>")
+    )
+    .add(-12)
+    .gain(0.6)
+    .cutoff(900)
+    .slow(2)
+)
+.scale("C:major").transpose(12)`}
+/>
+
+**Try it:**
+The bass now has motion and personality - it connects the chords smoothly!
+
+> **What's happening?**
+> - Bass now plays **4 notes per chord** instead of 1
+> - Each group moves **stepwise** through scale degrees (0→1→2→3)
+> - This is called a **walking bass line** - named after jazz/swing bassists
+> - The bass **links chords together** instead of jumping abruptly
+> - It creates **forward momentum** - always moving toward the next chord
+> - `myBass` keeps the walking line warm while staying defined
+
+**Musical context**: Walking bass is everywhere:
+- **Jazz**: Upright bass walking through chord changes
+- **Reggae**: Bass moving through chord tones with rhythm
+- **Electronic**: Progressive house, trance bass lines
+
+<Box>
+
+**Experiment:**
+- Try `<0 2 4 2>` for bass that goes up and back down (arpeggiated)
+- Try `<0 -1 -2 -1>` to walk down below the root
+- Try `.fast(2)` on the bass for double-time walking
+- Try mixing static + walking: some chords hold, some walk
+- Try adding `.swing(0.15)` for jazzier, looser feel
+
+</Box>
+
+---
+
+## Step 7: Adding an Arpeggio Layer
+
+Let's add movement to the harmony with an **arpeggio** - playing chord notes as a repeating pattern.
+
+<VideoPlayer
+  src="/anim/videos/lesson03_arpeggio_layer/480p15/Lesson03ArpeggioLayerScene.mp4"
+  caption="Layering an arpeggio on top of pad and bass for motion and sparkle"
+/>
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.55)
+
+const myStrings = p => p.s("sawtooth")
+  .attack(0.6).decay(0.3).sustain(0.7).release(1.2)
+  .lpf(2500)
+
+const arpPluck = p => p.s("triangle")
+  .attack(0.01).decay(0.2).sustain(0.2).release(0.3)
+  .lpf(2500)
+
+const myBass = p => p.s("sawtooth")
+  .attack(0.01).decay(0.2).sustain(0.6).release(0.3)
+  .lpf(600)
+
+stack(
+  // Pad (sustained chords)
+  stack(
+    myStrings(n("<0 4 5 3>")).gain(0.25),
+    myStrings(n("<2 6 0 5>")).gain(0.25),
+    myStrings(n("<4 1 2 0>")).gain(0.25)
+  )
+  .room(0.5)
+  .slow(2),
+  
+  // Arpeggio (moving chord tones)
+  arpPluck(n("<0 2 4 2 0 2 4 6> <4 6 1 6 4 6 1 3> <5 0 2 0 5 0 2 4> <3 5 0 5 3 5 0 2>")
+    .scale("C:major").transpose(12)
+    )
+    .gain(0.5)
+    .pan(sine.range(0.3, 0.7).slow(4)),
+  
+  // Bass
+  myBass(n("<0!4> <4!4> <5!4> <3!4>")
+    )
+    .add(-12)
+    .gain(0.6)
+    .cutoff(800)
+    .slow(2)
+)
+.scale("C:major").transpose(12)`}
+/>
+
+**Try it:**
+Now you have three layers: sustained chords (pad), moving notes (arp), and foundation (bass) - a full harmonic arrangement!
+
+> **What's happening?**
+> - **Three distinct roles**:
+>   - **Pad**: Sustained chords providing harmonic bed
+>   - **Arpeggio**: Fast-moving notes that dance around the chords
+>   - **Bass**: Low foundation defining the roots
+> - Arp plays **8 notes per chord** in a repeating pattern
+> - `.pan(sine.range(0.3, 0.7).slow(4))` makes arp **move in stereo** (left-right-left-right)
+> - Each layer has different:
+>   - **Speed**: Pad (slow), Arp (fast), Bass (medium)
+>   - **Range**: Pad (mid), Arp (high), Bass (low)
+>   - **Timbre**: Pad (sine), Arp (triangle), Bass (sine)
+> - This creates **texture** and **depth** - each layer has its own space!
+
+**Production insight**: This is the classic **EDM/House arrangement**:
+- Pad = atmospheric foundation
+- Arp = rhythmic interest and movement  
+- Bass = groove and power
+
+<Box>
+
+**Experiment:**
+- Try `.fast(2)` on arp for sixteenth notes (classic trance!)
+- Try `n("<0 4 0 2>")` for simpler arp pattern
+- Try `.degradeBy(0.3)` on arp to randomly remove notes (glitchy texture)
+- Try `n("<0 4 7 4>")` - up and back down pattern
+- Try `.pan(rand)` for random stereo placement on each note
+
+</Box>
+
+---
+
+## Step 8: Chord Voicing - Open vs Closed
+
+The **spacing** of chord notes matters! Let's compare **closed voicing** (notes close together) vs **open voicing** (notes spread out).
+
+<VideoPlayer
+  src="/anim/videos/lesson03_chord_voicing/480p15/Lesson03ChordVoicingScene.mp4"
+  caption="Closed vs open voicing: the same notes with different spacing"
+/>
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.5)
+
+const myStrings = p => p.s("sawtooth")
+  .attack(0.6).decay(0.3).sustain(0.7).release(1.2)
+  .lpf(2500)
+
+stack(
+  // Closed voicing (compact)
+  stack(
+    myStrings(n("<0>")).gain(0.3),
+    myStrings(n("<2>")).gain(0.3),
+    myStrings(n("<4>")).gain(0.3)
+  )
+  .scale("C:major").transpose(12)
+  .room(0.4)
+  .late(0),
+  
+  // Open voicing (spread out) - plays after 2 cycles
+  stack(
+    myStrings(n("<0>")).gain(0.3),
+    myStrings(n("<4>")).gain(0.3),
+    myStrings(n("<7>")).gain(0.3)
+  )
+  .scale("C:major").transpose(12)
+  .room(0.4)
+  .late(2)
+)`}
+/>
+
+**Try it:**
+First you hear a tight chord, then a more spacious one - same notes, different feel!
+
+> **What's happening?**
+> - **Closed voicing** (0-2-4): Notes within one octave
+>   - Sounds: Compact, warm, intimate
+>   - Use when: Singer/melody on top, jazz comping, intimate moments
+> - **Open voicing** (0-4-7): Notes spread wider (middle note up an octave)
+>   - Sounds: Spacious, grand, orchestral
+>   - Use when: Film scores, ambient pads, big chorus moments
+> - `.late(2)` plays open voicing 2 cycles after closed
+> - Same chord (C major), different **emotional impact**!
+
+**Musical context**:
+- Jazz pianists use closed voicings for fast comping
+- Orchestra string sections use open voicings for richness
+- Pop ballads often use open voicings in the chorus
+
+<Box>
+
+**Experiment:**
+- Try even more open: `n("<0>")`, `n("<7>")`, `n("<12>")` (two octaves!)
+- Try "drop 2" voicing: `<0>`, `<2>`, `<11>` (middle note up, top note down)
+- Try `.add(12)` on the top note only for super-wide voicing
+- Try both voicings playing together: remove `.late(2)`
+
+</Box>
+
+---
+
+## Step 9: Extended Chords (7ths, 9ths)
+
+Basic triads (3 notes) are great, but adding a **4th or 5th note** creates sophisticated, jazzy harmonies!
+
+<VideoPlayer
+  src="/anim/videos/lesson03_extended_chords/480p15/Lesson03ExtendedChordsScene.mp4"
+  caption="Extending a triad into a 7th chord for extra color and tension"
+/>
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.55)
+
+const myStrings = p => p.s("sawtooth")
+  .attack(0.6).decay(0.3).sustain(0.7).release(1.2)
+  .lpf(2500)
+
+stack(
+  // Basic triad
+  stack(
+    myStrings(n("<0>")).gain(0.25),
+    myStrings(n("<2>")).gain(0.25),
+    myStrings(n("<4>")).gain(0.25)
+  )
+  .scale("C:major").transpose(12)
+  .room(0.4),
+  
+  // Add 7th note (maj7 chord) after 2 cycles
+  stack(
+    myStrings(n("<0>")).gain(0.25),
+    myStrings(n("<2>")).gain(0.25),
+    myStrings(n("<4>")).gain(0.25),
+    myStrings(n("<6>")).gain(0.2)
+  )
+  .scale("C:major").transpose(12)
+  .room(0.4)
+  .late(2)
+)`}
+/>
+
+**Try it:**
+The second chord sounds more sophisticated, jazzy, colorful - that's the 7th note!
+
+> **What's happening?**
+> - **Triad** (0-2-4): C-E-G = 3 notes
+> - **Maj7 chord** (0-2-4-6): C-E-G-B = 4 notes
+> - The **7th** (note 6 in scale = B) adds:
+>   - **Color**: More complex, rich sound
+>   - **Tension**: Wants to move or resolve
+>   - **Sophistication**: Jazz, R&B, neo-soul vibe
+> - We keep it quieter (`.gain(0.2)`) - 7ths should be subtle
+> - This is called a **major 7th chord** - dreamy, floating quality
+
+**Musical context**:
+- **Maj7**: Dreamy, sophisticated (Stevie Wonder, Mac DeMarco)
+- **Dom7**: Bluesy, tense (blues, funk, wants to resolve)
+- **Min7**: Smooth, jazzy (jazz standards, lo-fi hip hop)
+
+<Box>
+
+**Experiment:**
+- Try adding a 9th: `n("<8>").scale("C:major").transpose(12)` (super extended!)
+- Try `.scale("C:minor").transpose(12)` with same numbers for min7 chord
+- Try full 4-chord progression with 7ths:
+  ```
+  n("<0 4 5 3>") // roots
+  n("<2 6 0 5>") // 3rds
+  n("<4 1 2 0>") // 5ths
+  n("<6 3 4 2>") // 7ths (new!)
+  ```
+- Try removing the 5th and adding the 9th for "rootless voicing" (very jazz!)
+
+</Box>
+
+---
+
+## Step 10: Adding Variation and Probability
+
+Let's make the harmony evolve with controlled randomness for organic, living progressions!
+
+<VideoPlayer
+  src="/anim/videos/lesson03_harmony_variation/480p15/Lesson03HarmonyVariationScene.mp4"
+  caption="Probability-driven variation keeps the harmony alive without losing structure"
+/>
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.55)
+
+const myStrings = p => p.s("sawtooth")
+  .attack(0.6).decay(0.3).sustain(0.7).release(1.2)
+  .lpf(2500)
+
+const arpPluck = p => p.s("triangle")
+  .attack(0.01).decay(0.2).sustain(0.2).release(0.3)
+  .lpf(2500)
+
+const myBass = p => p.s("sawtooth")
+  .attack(0.01).decay(0.2).sustain(0.6).release(0.3)
+  .lpf(600)
+
+stack(
+  // Pad with occasional chord extensions
+  stack(
+    myStrings(n("<0> <3> <1> <4>")).gain(0.3),
+    myStrings(n("<2> <5> <3> <6>")).gain(0.3),
+    myStrings(n("<4> <7> <5> <1>")).gain(0.3),
+    myStrings(n("<6> <2> <0> <3>")).gain(0.25)
+  )
+  .scale("C:major").transpose(12)
+  .room(0.5)
+  .slow(2)
+  .sometimesBy(0.3, x => x.add(7)),
+  
+  // Arpeggio with degradation
+  arpPluck(n("<0 2 4 6 4 2> <3 5 7 2 7 5> <1 3 5 0 5 3> <4 6 1 3 1 6>")
+    .scale("C:major").transpose(12)
+    )
+    .gain(0.5)
+    .cutoff(3000)
+    .degradeBy(0.15)
+    .sometimesBy(0.2, x => x.rev),
+  
+  // Bass with occasional octave jumps
+  myBass(n("<0 1 2 3> <3 4 5 3> <1 2 3 1> <4 5 6 4>")
+    .scale("C:major").transpose(12)
+    )
+    .add(-12)
+    .gain(0.6)
+    .sometimes(x => x.add(-12))
+)`}
+/>
+
+**Try it:**
+The progression stays recognizable but surprises you with variations - it sounds more alive!
+
+> **What's happening?**
+> - `.sometimesBy(0.3, x => x.add(7))` on pad - **30% chance** to add upper chord extensions
+> - `.degradeBy(0.15)` on arp - **removes 15% of notes** randomly (creates space and breath)
+> - `.sometimesBy(0.2, x => x.rev)` on arp - **20% chance** to reverse the pattern
+> - `.sometimes(x => x.add(-12))` on bass - **occasionally** drops an octave (sub-bass hits!)
+> - These **probability-based variations** keep it interesting without losing structure
+> - The progression remains coherent but never exactly the same
+
+**Why this matters**: Real musicians don't play perfectly. They add subtle variations, hesitations, and embellishments. Probability functions let your code do the same!
+
+<Box>
+
+**Experiment:**
+- Try `.often(x => x.add(7))` for more frequent extensions (75%)
+- Try `.rarely(x => x.ply(2))` to occasionally double arp notes
+- Try `.sometimesBy(0.4, x => x.mask("t ~ t ~"))` to add rhythmic gaps
+- Combine transformations: `.sometimes(x => x.fast(2).gain(0.4))` - fast AND quiet!
+
+**Probability patterns for harmony:**
+- `.sometimes(x => x.add(12))` - octave jumps
+- `.rarely(x => x.sub(7))` - occasional lower voicings
+- `.often(x => x.degradeBy(0.3))` - breathy texture
+- `.sometimesBy(0.25, x => x.rev)` - reversed chord order
+
+</Box>
+
+---
+
+## What You Learned
+
+Incredible work! You've gone from single chords to sophisticated harmonic progressions. Let's recap your new powers:
+
+### 🎹 Chord Fundamentals
+✅ **Triads** - 3-note chords built from scales (0-2-4 = major)
+✅ **Chord progressions** - Sequences of chords that tell emotional stories
+✅ **Voicings** - Different ways to arrange the same chord (tight vs open)
+✅ **7th chords** - 4-note chords adding sophistication (0-2-4-6 = maj7)
+✅ **Inversions** - Putting different chord notes in the bass
+
+### 🎸 Bass Line Techniques
+✅ **Root notes** - Playing the foundation of each chord
+✅ **Walking bass** - Moving between chord tones (0→1→2→3)
+✅ **Octave doubling** - Using `.add(-12)` for deep bass
+✅ **Bass sound selection** - Sound Lab bass or a sine-based sub bass
+✅ **Bass rhythms** - Patterns from steady (`!4`) to syncopated (`~ 0 ~ 0`)
+
+### 🎼 Harmonic Arrangement
+✅ **Layering** - Pad (sustained) + Arp (moving) + Bass (pulse)
+✅ **Frequency separation** - Giving each layer its own range
+✅ **Rhythmic density** - Different speeds for each layer
+✅ **Arpeggios** - Breaking chords into melodic patterns
+✅ **Harmonic rhythm** - How fast or slow chords change
+
+### 🎛️ Sound Design and Automation
+✅ **Pad sounds** - Reverb + slow filters for atmospheric chords
+✅ **Filter automation** - Moving cutoff/resonance on harmonies
+✅ **Pan automation** - Moving arpeggios in stereo space
+✅ **Probability variation** - Adding organic imperfection
+
+### 🧠 Big Picture Understanding
+
+**You now understand**: Harmony is **architecture**. Chords are like:
+- **Rooms** (each chord has a mood/color)
+- **Pathways** (progressions move between rooms)
+- **Furniture** (voicings and bass lines fill the space)
+- **Lighting** (automation and effects create atmosphere)
+
+**The composer's mindset**: You're not just stacking notes - you're **creating emotional journeys**. Every progression has a story:
+- I → IV = leaving home
+- V → I = coming home
+- ii → V → I = the journey home
+- vi → IV → I → V = the pop formula!
+
+**Real-world application**: These techniques work in:
+- **Pop/Rock** - Acoustic guitar arpeggios
+- **Electronic** - Synth pads and bass lines
+- **Jazz** - Extended chords and walking bass
+- **Film scores** - Atmospheric pads and progressions
+- **House/Techno** - Bass grooves with chord stabs
+
+Congratulations! You now have all the core tools: **Rhythm** (Lesson 1), **Melody** (Lesson 2), and **Harmony** (Lesson 3). You can make complete music!
+
+---
+
+## 🎓 Further Exploration
+
+Want to dive deeper? Try these resources:
+
+- **Music Theory for Producers**: [Hooktheory](https://www.hooktheory.com/) - analyze pop songs!
+- **Chord Progression Database**: [Chordify](https://chordify.net/) - see chords in real songs
+- **Jazz Harmony**: Learn about ii-V-I, modal interchange, altered chords
+- **Strudel Harmony Reference**: [Chord patterns in Strudel](https://strudel.cc/learn/harmony)
+
+### 💡 Project Ideas
+
+1. **Progression Library**: Create 10 different progressions in different keys and scales
+2. **Cover Song**: Take a favorite song and recreate its chord progression in Strudel
+3. **Mood Board**: Make progressions for specific emotions:
+   - Happy/uplifting (major, I-IV-V)
+   - Sad/melancholic (minor, vi-IV-I)
+   - Tense/dramatic (diminished, dominant 7ths)
+   - Mysterious/dark (dorian, minor with extensions)
+4. **Genre Studies**:
+   - House music: 4-chord loops with driving bass
+   - Jazz: ii-V-I with 7ths and 9ths
+   - Lo-fi hip hop: Minor progressions with crunchy bass
+   - Trance: Major progressions with long pads and arps
+5. **Full Track**: Combine drums (L1), melody (L2), and harmony (L3) into a complete song!
+
+### 🎵 Combining All Three Lessons
+
+Here's a starter template combining everything:
+
+```javascript
+setcps(0.6)
+
+const melodyLead = p => p.s("sawtooth")
+  .attack(0.01).decay(0.25).sustain(0.4).release(0.4)
+  .lpf(2400)
+
+const myStrings = p => p.s("sawtooth")
+  .attack(0.6).decay(0.3).sustain(0.7).release(1.2)
+  .lpf(2500)
+
+const myBass = p => p.s("sawtooth")
+  .attack(0.01).decay(0.2).sustain(0.6).release(0.3)
+  .lpf(600)
+
+stack(
+  // Drums (Lesson 1)
+  s("bd*4").gain(0.9),
+  s("~ sn ~ sn").gain(0.7),
+  s("hh*8").gain(0.5),
+  
+  // Melody (Lesson 2)
+  melodyLead(n("0 2 4 5 7 5 4 2")
+    .scale("C:major").transpose(12)
+    )
+    .cutoff(sine.range(1000, 3000).slow(4))
+    .gain(0.5),
+  
+  // Harmony (Lesson 3)
+  myStrings(n("<0 2 4 6> <3 5 7 2> <1 3 5 0> <0 2 4 6>")
+    .scale("C:major").transpose(12)
+    )
+    .room(0.3)
+    .gain(0.4),
+  
+  // Bass (Lesson 3)
+  myBass(n("<0!4> <3!4> <1!4> <0!4>")
+    .scale("C:major").transpose(12)
+    )
+    .add(-12)
+    .gain(0.6)
+)
+```
+
+**Remember**: Music is **exploration**. There are no mistakes, only discoveries. Trust your ears, experiment wildly, and most importantly - **have fun creating**!
+
+---
+
+## 🌟 What's Next?
+
+You've completed the core trilogy! You now know:
+- ✅ **Rhythm** - Drums, groove, timing
+- ✅ **Melody** - Notes, scales, automation  
+- ✅ **Harmony** - Chords, progressions, bass
+
+**Next steps:**
+- **Practice**: Make 10 different tracks combining all three lessons
+- **Study**: Listen to your favorite music and try to recreate elements
+- **Explore**: Dive into advanced Strudel features (euclidean rhythms, polymeters, sample manipulation)
+- **Perform**: Share your creations and perform live!
+- **Expand**: Learn advanced theory (modes, borrowed chords, polytonality)
+
+**You're now a music coder!** The only limit is your imagination. Go forth and create! 🎉
+
+Ready to design your own instruments? Continue to [Lesson 04 - Creating Sounds](/lesson-04-creating-sounds)!

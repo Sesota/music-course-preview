@@ -1,0 +1,152 @@
+---
+import VideoChatPanel from "./VideoChatPanel.jsx";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
+import { join, normalize, extname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+interface Props {
+  src: string;
+  caption?: string;
+  width?: string;
+  enableChat?: boolean;
+  changelogSrc?: string;
+  changelogSummary?: string;
+}
+
+const {
+  src,
+  caption,
+  width = "100%",
+  enableChat = true,
+  changelogSrc,
+  changelogSummary = "Video changelog",
+} = Astro.props;
+const videoHash = createHash("sha1").update(src).digest("hex").slice(0, 12);
+const videoDomId = `video-player-${videoHash}`;
+const [videoBase, videoQuery] = src.split("?");
+const srtSrc = `${videoBase.replace(/\.mp4$/i, ".srt")}${videoQuery ? `?${videoQuery}` : ""}`;
+const [srtBase] = srtSrc.split("?");
+const defaultChangelogSrc = (videoBase.startsWith("/anim/videos/")
+  ? videoBase.replace("/anim/videos/", "/anim/changelogs/")
+  : videoBase
+).replace(/\.mp4$/i, ".md");
+const preferredChangelogSrc = changelogSrc ?? defaultChangelogSrc;
+const changelogCandidates = [preferredChangelogSrc];
+
+if (extname(preferredChangelogSrc).toLowerCase() === ".md") {
+  changelogCandidates.push(preferredChangelogSrc.replace(/\.md$/i, ".mdx"));
+} else if (extname(preferredChangelogSrc).toLowerCase() === ".mdx") {
+  changelogCandidates.push(preferredChangelogSrc.replace(/\.mdx$/i, ".md"));
+}
+
+const projectRoot = fileURLToPath(new URL("../..", import.meta.url));
+const publicRoot = join(projectRoot, "public");
+const assetRoots = [
+  join(process.cwd(), "public"),
+  join(process.cwd(), "dist", "client"),
+  publicRoot,
+].filter((p, i, arr) => arr.indexOf(p) === i);
+const srtExists =
+  srtBase.startsWith("/") &&
+  (() => {
+    const relativeSrt = normalize(srtBase).replace(/^\/+/, "");
+    return assetRoots.some((root) => {
+      const absoluteSrt = join(root, relativeSrt);
+      return absoluteSrt.startsWith(root) && existsSync(absoluteSrt);
+    });
+  })();
+let changelogContent = "";
+let changelogFound = false;
+
+for (const candidate of changelogCandidates) {
+  if (!candidate.startsWith("/")) continue;
+  const relativeCandidate = normalize(candidate).replace(/^\/+/, "");
+  for (const root of assetRoots) {
+    const absoluteCandidate = join(root, relativeCandidate);
+    if (!absoluteCandidate.startsWith(root) || !existsSync(absoluteCandidate)) continue;
+    changelogContent = readFileSync(absoluteCandidate, "utf8").trim();
+    changelogFound = true;
+    break;
+  }
+  if (changelogFound) break;
+}
+---
+
+<figure class="video-container">
+  <video
+    id={videoDomId}
+    data-original-src={src}
+    controls
+    width={width}
+    style="border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);"
+  >
+    <source src={src} type="video/mp4" />
+    {srtExists && (
+      <track kind="captions" src={srtSrc} srclang="en" label="English" default />
+    )}
+    Your browser doesn't support video playback.
+  </video>
+  {caption && (
+    <figcaption style="text-align: center; margin-top: 0.5rem; color: #666; font-size: 0.9rem;">
+      {caption}
+    </figcaption>
+  )}
+  <details class="video-changelog">
+    <summary>{changelogSummary}</summary>
+    {changelogFound ? (
+      <pre>{changelogContent}</pre>
+    ) : (
+      <p class="video-changelog__empty">
+        No changelog yet. Create: <code>{defaultChangelogSrc}</code>
+      </p>
+    )}
+  </details>
+  {enableChat && (
+    <VideoChatPanel
+      client:visible
+      videoSrc={src}
+      videoDomId={videoDomId}
+      caption={caption ?? ""}
+    />
+  )}
+</figure>
+
+<style>
+  .video-container {
+    margin: 1.5rem 0;
+  }
+
+  .video-changelog {
+    margin-top: 0.75rem;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    border-radius: 8px;
+    padding: 0.75rem;
+    background: rgba(30, 41, 59, 0.55);
+    color: #e2e8f0;
+  }
+
+  .video-changelog summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: #f8fafc;
+  }
+
+  .video-changelog pre {
+    margin: 0;
+    padding: 0.75rem;
+    background: rgba(15, 23, 42, 0.85);
+    border-radius: 6px;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    white-space: pre-wrap;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: 0.85rem;
+    line-height: 1.45;
+  }
+
+  .video-changelog__empty {
+    margin: 0.25rem 0 0;
+    color: #cbd5f5;
+    font-size: 0.9rem;
+  }
+</style>

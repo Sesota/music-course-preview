@@ -1,0 +1,21 @@
+---
+// Small helper to initialize WebAudio by making a short user gesture on the REPL play button
+---
+<button id="enableAudio" style="margin-bottom:1rem;padding:.5rem 1rem;border-radius:6px;border:1px solid #444;background:#2a2a2a;color:#fff;">Enable Audio (click once before playing)</button>
+
+<script type="module">
+  function enableAudio(){
+    const playBtn = document.querySelector('button[aria-label="play"]');
+    if(!playBtn){
+      alert('Play button not found yet — try again after the page finishes loading.');
+      return;
+    }
+    // Click play briefly to initialize audio, then stop.
+    playBtn.click();
+    setTimeout(()=>{
+      const stopBtn = document.querySelector('button[aria-label="stop"]');
+      if(stopBtn) stopBtn.click();
+    }, 150);
+  }
+  document.getElementById('enableAudio')?.addEventListener('click', enableAudio);
+</script>

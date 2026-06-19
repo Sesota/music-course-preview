@@ -1,0 +1,146 @@
+---
+title: Appendix · When a Piano's In Tune, It's Actually Out of Tune
+layout: ../layouts/LessonLayout.astro
+---
+
+import { MiniRepl } from '../components/MiniRepl';
+import { Box } from '../components/Box';
+import VideoPlayer from '../components/VideoPlayer.astro';
+
+# Appendix · When a Piano's In Tune, It's Actually Out of Tune
+
+**Goal:** Understand why perfect musical harmony is mathematically impossible — and how equal temperament "solves" this by making every note slightly wrong.
+
+## 🎯 What You'll Learn
+
+Imagine you're tiling a bathroom floor. Square tiles fit together perfectly — no gaps, no overlaps. Now imagine trying to tile that same floor with pentagons. No matter how hard you try, there will always be gaps or overlaps.
+
+Music has the same problem, but with **sound frequencies**:
+
+- Why simple ratios like 3/2 and 5/4 make sounds that feel "pure" and consonant
+- Why stacking those pure intervals creates a gap that can never close
+- What the **Pythagorean Comma** is and why it matters
+- How **Equal Temperament** spreads the error so every key sounds acceptable
+- Why your piano is technically "out of tune" — and why that's actually brilliant
+
+**No math degree required!** We'll visualize everything.
+
+---
+
+## The Sound of Pure Harmony
+
+When two notes vibrate at a simple ratio, our ears hear them as "in tune." The most powerful example is the **perfect fifth** — a ratio of exactly 3/2.
+
+Play a note at 440 Hz alongside one at 660 Hz (exactly 1.5× the first), and the combined waveform is rock-solid:
+
+<VideoPlayer
+  src="/anim/videos/lesson_appendix_tuning_beating/480p15/LessonAppendixTuningBeating.mp4"
+  caption="Pure fifth (3/2 ratio) vs. equal tempered fifth — watch the combined waveform wobble"
+/>
+
+> 💡 **What's beating?** When two frequencies are *almost* the same but not quite, their waves drift in and out of sync. You hear this as a slow pulsing or "wobbling" in volume. Piano tuners use this exact phenomenon to tune instruments!
+
+The pure fifth sounds gorgeous — stable and consonant. But there's a catch: if you tune *every* note using pure fifths, the math doesn't work out.
+
+---
+
+## The Circle That Won't Close
+
+Here's where it gets fascinating. Start at C and go up by a perfect fifth (×3/2) twelve times:
+
+**C → G → D → A → E → B → F♯ → C♯ → G♯ → D♯ → A♯ → F → C'**
+
+After 12 fifths, you should land back at C — seven octaves higher. But here's the problem:
+
+- **12 pure fifths:** (3/2)¹² ≈ **129.746**
+- **7 octaves:** 2⁷ = **128.000**
+
+They don't match! The circle of fifths isn't actually a circle — it's a **spiral**:
+
+<VideoPlayer
+  src="/anim/videos/lesson_appendix_tuning_spiral/480p15/LessonAppendixTuningSpiral.mp4"
+  caption="The circle of fifths revealed as a 3D spiral — 12 perfect fifths don't return to the starting point"
+/>
+
+That gap between 129.746 and 128 is called the **Pythagorean Comma** — about 23.5 cents (roughly a quarter of a semitone). It's small, but it's enough to make pure tuning impossible across all keys.
+
+> 💡 **A cent** is 1/100th of a semitone. Most people can hear differences of about 5-10 cents. The Pythagorean Comma at 23.5 cents is definitely audible!
+
+---
+
+## Equal Temperament: The Grand Compromise
+
+The solution? **Cheat.** Instead of using pure ratios, divide the octave into 12 exactly equal steps:
+
+Each semitone = 2^(1/12) ≈ 1.05946
+
+This means:
+- The equal tempered fifth is 2^(7/12) ≈ **1.4983** (instead of pure 1.5000)
+- The equal tempered major third is 2^(4/12) ≈ **1.2599** (instead of pure 1.2500)
+- Every interval is slightly "wrong" — but consistently wrong
+
+The result? **The spiral closes.** You can now play in any key, and every key sounds equally acceptable. No key is perfectly in tune, but no key is horribly out of tune either.
+
+<Box>
+
+**Experiment: Hear the difference in Strudel**
+
+Try playing a pure fifth alongside an equal-tempered one:
+
+</Box>
+
+<MiniRepl
+  client:visible
+  tune={`// Two notes a "fifth" apart using Strudel's note system
+// note(7) is an equal-tempered fifth above note(0)
+note("0 7").s("sine").gain(0.5)`}
+/>
+
+> **What's happening?** In Strudel, `note(7)` uses equal temperament — it's 7 semitones up, which is 2^(7/12) ≈ 1.4983× the base frequency. It's close to a pure 3/2 ratio, but not exact. The difference is only about 2 cents — barely noticeable!
+
+<Box>
+
+**Try this:**
+- `note("0 4")` — a major third (ET = 1.2599, pure = 1.25, difference ≈ 14 cents — more noticeable!)
+- `note("0 3")` — a minor third
+- `note("0 7 12")` — fifth + octave
+- `note("0 4 7")` — a major chord
+
+</Box>
+
+---
+
+## Why This Matters for Strudel
+
+When you write `note(7)` in Strudel, you're using equal temperament — the same system on every piano, guitar, and synthesizer in the Western world. Here's what that means:
+
+1. **Every key is equivalent.** Transpose any pattern by any amount, and the intervals stay the same
+2. **Numbers map to frequencies.** `note(0)` through `note(11)` divide the octave into 12 equal log-frequency steps
+3. **It's a design choice, not a law of nature.** Other tuning systems exist (just intonation, meantone, etc.) and they have different tradeoffs
+
+<MiniRepl
+  client:visible
+  tune={`// Same chord pattern in different keys - sounds equally "good" in all of them
+// This ONLY works because of equal temperament!
+note("<[0 4 7] [5 9 12] [7 11 14] [3 7 10]>")
+  .s("sine")
+  .gain(0.4)
+  .sustain(0.8)`}
+/>
+
+> **What's happening?** This plays a I-IV-V-ii chord progression. Thanks to equal temperament, it sounds equally valid whether you start on C, F♯, or any other note. In a pure-tuning system, some of these transpositions would sound noticeably worse.
+
+---
+
+## Wrap-Up
+
+You just learned one of the deepest secrets in music:
+
+- **Pure intervals** (3/2, 5/4) sound beautiful but can't tile the octave perfectly
+- **The Pythagorean Comma** is the mathematical proof that perfect tuning is impossible
+- **Equal Temperament** sacrifices purity for universality — every note is slightly "wrong" so that every key can work
+- When you write `note()` in Strudel, you're using this centuries-old compromise
+
+The next time someone says a piano is "in tune," you'll know the truth: it's actually a masterpiece of mathematical compromise, where every single note has been carefully bent to close a circle that nature left open.
+
+> 🎵 **Fun fact:** Equal temperament became standard in European music around the 18th century. Bach's "Well-Tempered Clavier" (1722) was written partly to demonstrate that music could sound good in all 24 keys — something earlier tuning systems couldn't achieve!

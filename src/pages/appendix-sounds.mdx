@@ -1,0 +1,725 @@
+---
+title: Appendix · Build Sounds from Waves
+layout: ../layouts/MainLayout.astro
+---
+
+import { MiniRepl } from '../components/MiniRepl';
+import { Box } from '../components/Box';
+
+# Appendix · Build Sounds from Waves
+
+This appendix is a **synthesis playground**. Every example on this page uses only the four basic waveforms inside `s()`:
+
+- `sine`
+- `triangle`
+- `sawtooth`
+- `square`
+
+That way, students can hear how an instrument grows from a raw wave into something musical instead of reaching for a premade sound.
+
+---
+
+## Why this page avoids premade sounds
+
+If you start with a named sample or preset, you hear the result but not the recipe. Here we do the opposite:
+
+1. Start with a raw wave
+2. Shape it with **ADSR**
+3. Control brightness with **filters**
+4. Layer waves until the sound feels instrument-like
+
+<Box>
+
+**Core idea:** The magic is not hidden inside a preset name. The magic comes from **wave choice + envelope + filter + layering**.
+
+</Box>
+
+---
+
+## The four building blocks
+
+| Waveform | Character | Best starting roles |
+|----------|-----------|---------------------|
+| `sine` | Pure, smooth, round | Sub bass, body, soft support |
+| `triangle` | Warm, gentle, less buzzy | Soft leads, mellow strings, hats |
+| `sawtooth` | Bright, rich, harmonic-heavy | Strings, leads, brassy tones |
+| `square` | Hollow, nasal, punchy | Retro leads, snappy attacks, edge |
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.5)
+
+note("c4 e4 g4 b4")
+  .s("<sine triangle sawtooth square>")
+  .attack(0.02)
+  .decay(0.2)
+  .sustain(0.5)
+  .release(0.4)
+  .gain(0.5)`}
+/>
+
+**Try it:** Keep the notes the same and listen only to the waveform change. That is timbre in its simplest form.
+
+---
+
+## Same pitch, different color
+
+<MiniRepl
+  client:visible
+  tune={`stack(
+  note("c4").s("sine").gain(0.4).pan(0),
+  note("c4").s("triangle").gain(0.35).pan(0.33),
+  note("c4").s("sawtooth").gain(0.25).pan(0.66),
+  note("c4").s("square").gain(0.22).pan(1)
+)
+  .attack(0.03)
+  .decay(0.2)
+  .sustain(0.55)
+  .release(0.5)
+  .slow(2)`}
+/>
+
+> Tip: the stereo panning helps you separate the four timbres more easily.
+
+---
+
+## Envelopes change the instrument more than you think
+
+These all use the same waveform. Only the envelope changes.
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.45)
+
+stack(
+  note("c4 e4 g4").s("triangle")
+    .attack(0.01).decay(0.18).sustain(0.2).release(0.2)
+    .gain(0.35).pan(0),
+  note("c4 e4 g4").s("triangle")
+    .attack(0.2).decay(0.25).sustain(0.6).release(0.7)
+    .gain(0.3).pan(0.5),
+  note("c4 e4 g4").s("triangle")
+    .attack(0.7).decay(0.3).sustain(0.75).release(1.2)
+    .gain(0.25).pan(1)
+).slow(2)`}
+/>
+
+**What to listen for:**
+
+- **Fast attack + short release** feels plucked
+- **Medium attack + medium sustain** feels keyboard-like
+- **Slow attack + long release** feels bowed or pad-like
+
+<Box>
+
+**Experiment:**
+- Lower the first voice's sustain to `0` for a drum-like stab
+- Raise the third voice's attack to `1.0` for an even softer bow-in
+- Swap `"triangle"` for `"sawtooth"` and notice how the same envelope becomes brighter and more string-like
+
+</Box>
+
+---
+
+## Synth-only percussion
+
+You do not need drum samples to sketch rhythm. These are rough drum **impressions** built from waves only.
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.85)
+
+const kick = p => p.s("sine")
+  .attack(0.001).decay(0.18).sustain(0).release(0.02)
+  .lpf(420)
+  .gain(5)
+
+const snare = p => stack(
+  p.s("square")
+    .attack(0.001).decay(0.12).sustain(0.05).release(0.04)
+    .lpf(2400)
+    .gain(0.18),
+  p.s("triangle")
+    .attack(0.001).decay(0.05).sustain(0).release(0.02)
+    .lpf(5200)
+    .shape(0.35)
+    .gain(0.08)
+)
+
+const hat = p => p.s("triangle")
+  .attack(0.001).decay(0.03).sustain(0).release(0.01)
+  .lpf(7000)
+  .shape(0.45)
+  .gain(0.08)
+
+stack(
+  kick(note("c2 ~ c2 ~")),
+  snare(note("~ c5 ~ c5")),
+  hat(note("c7*8"))
+)`}
+/>
+
+This will not fool anyone into thinking it is a studio drum recording - but it teaches the right lesson: **shape and pitch create function**.
+
+---
+
+## A reusable wave-layer recipe
+
+Layering is how a simple synth starts to feel like an instrument.
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.5)
+
+const layeredLead = p => stack(
+  p.s("sawtooth")
+    .attack(0.03).decay(0.2).sustain(0.45).release(0.3)
+    .lpf(2600)
+    .gain(0.22),
+  p.s("triangle")
+    .attack(0.04).decay(0.22).sustain(0.35).release(0.35)
+    .lpf(1800)
+    .gain(0.15),
+  p.s("sine")
+    .attack(0.02).decay(0.12).sustain(0.25).release(0.2)
+    .gain(0.08)
+)
+
+layeredLead(note("c4 e4 g4 b4 a4 g4 e4 d4"))
+  .gain(0.9)`}
+/>
+
+> Think of it like painting: `sawtooth` gives the bright outline, `triangle` softens the middle, and `sine` fills in the body.
+
+---
+
+## Violin and cello workshop
+
+I rebuilt this section after analyzing four excerpts from a real track, exporting candidate Strudel patches to WAV, and comparing the rendered audio back to the reference clips.
+
+That process pushed this section away from "one violin patch" and toward **four distinct bowed-string behaviors**:
+
+| Reference region | Heard behavior | Synthesis takeaway |
+|------------------|----------------|--------------------|
+| **1:55-2:08** | Dark bowed bed | Low-mid body, restrained highs, slower note starts |
+| **2:10-2:13** | Accented bow entry | Stronger attack, short bright edge, quick settle |
+| **2:13-2:20** | Repeated bowing + bow-hit impression | Frequent retriggers, low body, tiny bright transient on each hit |
+| **3:00-3:15** | Bright singing lead strings | More sawtooth energy, more upper mids, smoother sustain |
+
+These are still synth approximations, but they are now based on **reference footprints** instead of pure intuition.
+
+### 1. Dark bowed bed
+
+This is the closest thing on the page to a cello-section cushion: darker, heavier, and less shiny.
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.32)
+
+const darkBed = p => stack(
+  p.s("triangle")
+    .attack(0.11).decay(0.2).sustain(0.36).release(0.4)
+    .lpf(1450)
+    .gain(0.14),
+  p.s("sawtooth")
+    .attack(0.12).decay(0.16).sustain(0.14).release(0.18)
+    .lpf(2100)
+    .gain(0.09),
+  p.s("sine")
+    .attack(0.04).decay(0.1).sustain(0.06).release(0.08)
+    .gain(0.03)
+)
+
+darkBed(note("d3@4 ~@1 a2@3 bb2@3 ~@1 g2@4 a2@2"))`}
+/>
+
+**Why it works better than the old version:**
+
+- the **triangle** now carries most of the body
+- the **sawtooth** is quieter and filtered, so it adds bow texture without turning harsh
+- the **sine** is only a little support, not the whole sound
+
+<div style="margin: 1rem 0 2rem;">
+  <p><strong>Reference excerpt:</strong> original track, 1:55-2:08</p>
+  <audio controls src="/analysis/appendix-sounds/dark_bed_original.wav" style="width: 100%;"></audio>
+  <p style="margin-top: 0.75rem;"><strong>Current synth render:</strong> export of the patch above</p>
+  <audio controls src="/analysis/appendix-sounds/dark_bed_candidate.wav" style="width: 100%;"></audio>
+  <img
+    src="/analysis/appendix-sounds/dark_bed_pair_spectrogram.png"
+    alt="Dark bowed bed spectrogram comparison: original on the left, synth on the right"
+    style="width: 100%; margin-top: 0.75rem; border-radius: 8px;"
+  />
+</div>
+
+**Current comparison notes:**
+
+- Better than the previous attempt on **phrase spacing**
+- Still **too dark** overall: centroid is about **220 Hz lower**
+- Still not active enough: active fraction is **0.241 lower** than the source clip
+
+#### Layer study of the `1:55-2:00` phrase
+
+Your spectrogram reading changed the approach here. This passage works better as **two layers** than as one mystery string patch:
+
+1. **0-1s:** piano-only opening
+2. **1-2.23s:** cello enters with three note centers, roughly **G2 -> A2 -> D3**
+3. **2.23-5s:** the last cello note stays alive with a soft wobble
+
+Because we do not have true stems, the "original cello" comparison below is a **cello-focused filtered extraction from the mix**, not a perfect isolated recording.
+
+<MiniRepl
+  client:visible
+  tune={`setcps(1)
+
+// Single-note melody: an ascending Gm broken arpeggio (D4 G4 Bb4 D5) with a
+// return to G4. Spectrogram of the original shows five even onsets (~0.2 s
+// each) over the 1 s window, with new harmonic peaks at ~293, 393, 466, 587,
+// and 393 Hz — i.e. D4 G4 Bb4 D5 G4.
+const pianoTone = (p) => stack(
+  p.s("triangle")
+    .attack(0.004).decay(0.18).sustain(0.18).release(0.55)
+    .lpf(2400).gain(0.16),
+  p.s("sine")
+    .attack(0.002).decay(0.20).sustain(0.20).release(0.60)
+    .gain(0.12),
+  p.s("triangle")
+    .attack(0.003).decay(0.10).sustain(0).release(0.20)
+    .lpf(3800).gain(0.04)
+)
+
+pianoTone(note("d4 g4 bb4 d5 g4"))`}
+/>
+
+> The opening is a **single-note melodic sequence**, not the chord stack we sketched at first pass. Mini-notation `note("d4 g4 bb4 d5 g4")` lays out five even slots over the 1 s cycle (each ~0.2 s) — an ascending Gm broken arpeggio with a return to G4. Triangle + sine fundamentals with a quick `decay → sustain(0.18) → long release(0.55)` simulate piano's sharp strike and pedal-led tail; the second triangle voice at higher `lpf` provides the attack click without pushing the centroid up.
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.25)
+
+// Constant tone: only pitch varies between notes. Every envelope/filter/vibrato
+// param is fixed in the function body — real cellos don't reconfigure their
+// timbre between adjacent notes. .clip(1) makes each note hold for its full
+// mini-notation slot; short release keeps notes from bleeding into each other.
+const celloTone = (pitch) => stack(
+  // detuned-saw pair through a wider low-pass so the 2nd–3rd harmonic
+  // lands in the cello-body band (250–800 Hz) and matches the reference's
+  // body energy
+  pitch.s("sawtooth").detune(0.04)
+    .attack(0.18).decay(0.25).sustain(0.95).release(0.16)
+    .lpf(450).gain(0.05).vib(5.5).vibmod(0.04).clip(1),
+  pitch.s("sawtooth").detune(-0.04)
+    .attack(0.20).decay(0.25).sustain(0.95).release(0.16)
+    .lpf(450).gain(0.04).vib(5.5).vibmod(0.04).clip(1),
+  // band-pass formant voice ~450 Hz lifts the cello body resonance
+  pitch.s("sawtooth")
+    .attack(0.18).decay(0.25).sustain(0.94).release(0.16)
+    .bpf(450).bandq(2).gain(0.03).vib(5.5).vibmod(0.03).clip(1),
+  // sine sub fills the low band where the fundamental lives
+  pitch.s("sine")
+    .attack(0.18).decay(0.20).sustain(0.92).release(0.16)
+    .gain(0.10).vib(5.5).vibmod(0.02).clip(1)
+).gain(sine.range(0.85, 1.18).slow(2.571))
+// the outer gain LFO is the mid-note bow-pressure swell: the sine peaks
+// at t ≈ 2.57 s, which is the midpoint of d3 (1.23 s → 4.00 s in the cycle)
+
+// Rhythm via mini-notation @ weights — the @ value is the slot duration
+// in seconds-equivalent within the 4 s cycle at setcps(0.25).
+celloTone(note("g2@0.55 a2@0.68 d3@2.77"))`}
+/>
+
+> This version keeps a **constant tone** across the phrase — `celloTone` takes only the pitch, every envelope/filter/vibrato param is fixed in the function body. Rhythm comes from **mini-notation `@` weights** (`g2@0.55 a2@0.68 d3@2.77` lays out the three slots inside the 4 s cycle), and `.clip(1)` extends each note's gate to its full slot so the short `.release(0.16)` doesn't have to bridge the gap and won't bleed into the next attack. Vibrato is **fast + shallow** (`vib(5.5).vibmod(0.04)` — about 4 cents at 5.5 Hz) so the harmonic lines stay near-horizontal on the spectrogram instead of audibly wobbling. The outer **`.gain(sine.range(0.85, 1.18).slow(2.571))`** is a mid-note bow-pressure swell that peaks at t ≈ 2.57 s — the middle of the long `d3` sustain (1.23 s → 4.00 s). **Caveat discovered later:** a chained `.gain()` *replaces* the per-voice `.gain()` values rather than scaling them (Strudel controls are last-wins), so in this patch every voice actually plays at the LFO's 0.85–1.18 level and the per-voice balance written above never takes effect — which is why it sounds more saw-heavy than designed. The ladder rebuild below fixes this with `.mul(gain(...))`.
+
+<div style="margin: 1rem 0 2rem;">
+  <p><strong>Piano-only opening:</strong> original mix excerpt vs. synth piano sketch</p>
+  <audio controls src="/analysis/appendix-sounds/layers/phrase_piano_original.wav" style="width: 100%;"></audio>
+  <audio controls src="/analysis/appendix-sounds/layers/phrase_piano_candidate.wav" style="width: 100%; margin-top: 0.75rem;"></audio>
+  <img
+    src="/analysis/appendix-sounds/layers/phrase_piano_pair_spectrogram.png"
+    alt="Piano phrase spectrogram comparison: original on the left, synth on the right"
+    style="width: 100%; margin-top: 0.75rem; border-radius: 8px;"
+  />
+</div>
+
+<div style="margin: 1rem 0 2rem;">
+  <p><strong>Cello-focused layer:</strong> filtered reference from the mix vs. synth cello sketch</p>
+  <audio controls src="/analysis/appendix-sounds/layers/phrase_cello_original.wav" style="width: 100%;"></audio>
+  <audio controls src="/analysis/appendix-sounds/layers/phrase_cello_candidate.wav" style="width: 100%; margin-top: 0.75rem;"></audio>
+  <img
+    src="/analysis/appendix-sounds/layers/phrase_cello_pair_spectrogram.png"
+    alt="Cello phrase spectrogram comparison: filtered reference on the left, synth on the right"
+    style="width: 100%; margin-top: 0.75rem; border-radius: 8px;"
+  />
+</div>
+
+#### Ladder rebuild: simplify the target first, then synthesize, then translate
+
+The sawtooth patch above tries to jump from "professional recording" straight to
+Strudel in one shot — and a sawtooth brings **every** harmonic to the party, so the
+filters have to fight the waveform. This version walks a ladder instead:
+
+1. **Simplify the reference.** Measure the real stem's harmonics and resynthesize it
+   from only the strongest few. Just **3 harmonics carry ~91 %** of the stem's energy
+   (5 carry ~95 %) — the rest is mix bleed and noise we don't want to imitate anyway.
+2. **Match it with a plain script.** A tiny additive synth (one fixed spectral
+   envelope + per-note amplitude breakpoints) reproduces the simplified target
+   almost exactly — centroid within 1 Hz.
+3. **Translate to Strudel.** Additive synthesis maps 1:1 to a stack of `sine`
+   voices at harmonic intervals (`+12`, `+19.02`, `+24`, … semitones). The voice
+   gains were then **calibrated in a closed loop**: render through the exporter,
+   measure each harmonic, correct the gains, repeat — converged in two passes.
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.25)
+
+// Additive cello: 8 sine voices at harmonic intervals. No sawtooth, so no
+// uncontrolled upper harmonics — each partial's level is set explicitly,
+// calibrated against the measured spectrum of the real stem.
+// NOTE: the swell uses .mul(gain(...)) — a chained .gain() would REPLACE
+// the per-voice gains (controls are last-wins), not scale them.
+const celloTone = (pitch) => stack(
+  pitch.s("sine")
+    .attack(0.25).decay(0.20).sustain(0.95).release(0.12)
+    .gain(0.3000).vib(5.5).vibmod(0.04).clip(1),
+  pitch.add(note(12.0)).s("sine")
+    .attack(0.25).decay(0.20).sustain(0.95).release(0.12)
+    .gain(0.0934).vib(5.5).vibmod(0.04).clip(1),
+  pitch.add(note(19.02)).s("sine")
+    .attack(0.25).decay(0.20).sustain(0.95).release(0.12)
+    .gain(0.0538).vib(5.5).vibmod(0.04).clip(1),
+  pitch.add(note(24.0)).s("sine")
+    .attack(0.25).decay(0.20).sustain(0.95).release(0.12)
+    .gain(0.0554).vib(5.5).vibmod(0.04).clip(1),
+  pitch.add(note(27.86)).s("sine")
+    .attack(0.25).decay(0.20).sustain(0.95).release(0.12)
+    .gain(0.0443).vib(5.5).vibmod(0.04).clip(1),
+  pitch.add(note(31.02)).s("sine")
+    .attack(0.25).decay(0.20).sustain(0.95).release(0.12)
+    .gain(0.0196).vib(5.5).vibmod(0.04).clip(1),
+  pitch.add(note(33.69)).s("sine")
+    .attack(0.25).decay(0.20).sustain(0.95).release(0.12)
+    .gain(0.0049).vib(5.5).vibmod(0.04).clip(1),
+  pitch.add(note(36.0)).s("sine")
+    .attack(0.25).decay(0.20).sustain(0.95).release(0.12)
+    .gain(0.0026).vib(5.5).vibmod(0.04).clip(1)
+).mul(gain(sine.range(1.8469, 3.6937).slow(2.571)));
+
+celloTone(note("g2@0.55 a2@0.68 d3@2.77"))`}
+/>
+
+> The whole timbre is one **fixed harmonic recipe** — the same eight gains for every
+> note, the strongest possible form of "constant tone". Measured against the
+> simplified reference: centroid **177.8 vs 187.3 Hz**, band ratios within 0.02.
+> Honest residual: with fixed per-voice gains, `g2` and `a2` come out slightly darker
+> than their per-note ideal (a real cello body is a *frequency*-shaped filter, so
+> lower notes keep relatively more 2nd-harmonic energy); the long `d3` — 70 % of the
+> phrase — matches its target ratios almost exactly.
+
+<div style="margin: 1rem 0 2rem;">
+  <p><strong>Ladder steps, side by side:</strong> simplified reference (top-5 harmonics of the real stem) → parametric script → calibrated Strudel</p>
+  <audio controls src="/analysis/appendix-sounds/layers/ladder/phrase_cello_simplified_K5.wav" style="width: 100%;"></audio>
+  <audio controls src="/analysis/appendix-sounds/layers/ladder/phrase_cello_parametric.wav" style="width: 100%; margin-top: 0.75rem;"></audio>
+  <audio controls src="/analysis/appendix-sounds/layers/ladder/phrase_cello_strudel.wav" style="width: 100%; margin-top: 0.75rem;"></audio>
+  <img
+    src="/analysis/appendix-sounds/layers/ladder/strudel_vs_original.png"
+    alt="Spectrogram comparison: original stem on top, calibrated additive Strudel patch below"
+    style="width: 100%; margin-top: 0.75rem; border-radius: 8px;"
+  />
+</div>
+
+<div style="margin: 1rem 0 2rem;">
+  <p><strong>Combined phrase:</strong> original mixed excerpt vs. piano-plus-cello reconstruction</p>
+  <audio controls src="/analysis/appendix-sounds/layers/phrase_combined_original.wav" style="width: 100%;"></audio>
+  <audio controls src="/analysis/appendix-sounds/layers/phrase_combined_candidate.wav" style="width: 100%; margin-top: 0.75rem;"></audio>
+  <img
+    src="/analysis/appendix-sounds/layers/phrase_combined_pair_spectrogram.png"
+    alt="Combined phrase spectrogram comparison: original on the left, reconstruction on the right"
+    style="width: 100%; margin-top: 0.75rem; border-radius: 8px;"
+  />
+</div>
+
+**Layer comparison notes:**
+
+- The **piano sketch** lands in the right note family, but it is still brighter and more clicky: centroid is about **261 Hz higher**
+- The **cello sketch** holds bow energy across the whole phrase (**active fraction within 0.03 of the reference**, harmonic lines stay near-horizontal — vibrato reads as warmth, not detune). The mid-`d3` swell is visible as a brightness bump around 2.5 s. After tuning the saw low-pass to 450 Hz and aligning the body formant to ~450 Hz, the centroid sits about **174 Hz higher** than the reference (within the target band) and the lowmid body band is **3 pp light** — the four-voice sawtooth stack now matches the recorded cello body within measurement noise.
+- The **ladder cello** (additive sine stack) matches the simplified reference at **centroid 177.8 vs 187.3 Hz** with band ratios within 0.02, using only the 8 measured harmonics — no filter fighting a sawtooth's full spectrum. Against the raw stem the remaining distance is mostly the mix bleed the simplified target deliberately drops.
+- The **combined reconstruction** is **active fraction 0.05 lower** than the original and centroid about **167 Hz darker** than the original mix — the cello is correctly sustained and shaped, so the remaining gap is mostly the **piano layer**.
+- This layer view is much more useful than the earlier "single cello-ish patch for the whole excerpt" approach
+
+### 2. Accented bow entry
+
+This patch aims for the short "lean into the bow" feeling rather than a smooth pad.
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.33)
+
+const accentedBow = p => stack(
+  p.s("triangle")
+    .attack(0.014).decay(0.14).sustain(0.34).release(0.26)
+    .lpf(1200)
+    .gain(0.12),
+  p.s("sine")
+    .attack(0.01).decay(0.1).sustain(0.18).release(0.18)
+    .gain(0.075),
+  p.s("sawtooth")
+    .attack(0.012).decay(0.05).sustain(0.06).release(0.05)
+    .lpf(1950)
+    .gain(0.03),
+  p.s("triangle")
+    .attack(0.016).decay(0.11).sustain(0.18).release(0.16)
+    .lpf(1500)
+    .gain(0.05)
+)
+
+stack(
+  accentedBow(note("a3@3 c4@2 e4@2")),
+  accentedBow(note("a4@3 c5@2 e5@2")).gain(0.7)
+)`}
+/>
+
+**What changed after analysis:**
+
+- less long sustain than a lyrical string lead
+- a **small sawtooth transient** for bite
+- more low-mid support than the earlier "thin" violin patch
+
+<div style="margin: 1rem 0 2rem;">
+  <p><strong>Reference excerpt:</strong> original track, 2:10-2:13</p>
+  <audio controls src="/analysis/appendix-sounds/accented_bow_original.wav" style="width: 100%;"></audio>
+  <p style="margin-top: 0.75rem;"><strong>Current synth render:</strong> export of the patch above</p>
+  <audio controls src="/analysis/appendix-sounds/accented_bow_candidate.wav" style="width: 100%;"></audio>
+  <img
+    src="/analysis/appendix-sounds/accented_bow_pair_spectrogram.png"
+    alt="Accented bow spectrogram comparison: original on the left, synth on the right"
+    style="width: 100%; margin-top: 0.75rem; border-radius: 8px;"
+  />
+</div>
+
+**Current comparison notes:**
+
+- Attack rate is now **close enough to compare by ear**
+- The tone still sits too much in the **low-mid band**
+- The main miss is envelope body: active fraction is still **0.57 lower** than the source
+
+### 3. Repeated bowing with a bow-hit impression
+
+Your 2:13-2:20 excerpt had the clearest repeated-bow behavior, so this patch is built around retriggering rather than a single held tone.
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.43)
+
+const repeatedBow = p => stack(
+  p.s("triangle")
+    .attack(0.008).decay(0.2).sustain(0.3).release(0.18)
+    .lpf(980)
+    .gain(0.11),
+  p.s("sine")
+    .attack(0.006).decay(0.16).sustain(0.24).release(0.16)
+    .gain(0.09),
+  p.s("sawtooth")
+    .attack(0.01).decay(0.06).sustain(0.04).release(0.04)
+    .lpf(1650)
+    .gain(0.032)
+)
+
+repeatedBow(note("d3 d3 a2 d3 d3"))`}
+/>
+
+**Why this sounds more believable:**
+
+- the note is **re-hit often**, instead of pretending one envelope can do all the motion
+- the **sine + triangle** keep the body grounded
+- the quiet **sawtooth click** acts like a tiny bow-contact transient
+
+<div style="margin: 1rem 0 2rem;">
+  <p><strong>Reference excerpt:</strong> original track, 2:13-2:20</p>
+  <audio controls src="/analysis/appendix-sounds/repeated_bow_original.wav" style="width: 100%;"></audio>
+  <p style="margin-top: 0.75rem;"><strong>Current synth render:</strong> export of the patch above</p>
+  <audio controls src="/analysis/appendix-sounds/repeated_bow_candidate.wav" style="width: 100%;"></audio>
+  <img
+    src="/analysis/appendix-sounds/repeated_bow_pair_spectrogram.png"
+    alt="Repeated bow spectrogram comparison: original on the left, synth on the right"
+    style="width: 100%; margin-top: 0.75rem; border-radius: 8px;"
+  />
+</div>
+
+**Current comparison notes:**
+
+- Re-trigger rate is reasonably close
+- The patch is still **too boomy** and not noisy enough in the upper bands
+- Active fraction is still **0.449 lower**, which is why the source feels more continuously bow-driven
+
+### 4. Bright singing lead strings
+
+This one came out closest to the 3:00-3:15 reference: brighter, more open, and more lyrical.
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.34)
+
+const brightLead = p => stack(
+  p.s("sawtooth")
+    .attack(0.05).decay(0.22).sustain(0.52).release(0.7)
+    .lpf(sine.range(2300, 3300).slow(5))
+    .gain(0.19),
+  p.s("triangle")
+    .attack(0.07).decay(0.18).sustain(0.3).release(0.44)
+    .lpf(1750)
+    .gain(0.06),
+  p.s("sine")
+    .attack(0.04).decay(0.12).sustain(0.16).release(0.2)
+    .gain(0.05)
+)
+
+stack(
+  brightLead(note("f4@4 ~@2 bb4@3 d5@3 ~@2 c5@2")),
+  brightLead(note("f3@4 ~@2 bb3@3 d4@3 ~@2 c4@2")).gain(0.55)
+)`}
+/>
+
+This patch improved because the render/compare loop pushed it toward:
+
+- more **upper-mid energy**
+- less muddy low-mid buildup
+- a smoother envelope than the repeated-bow patch
+
+<div style="margin: 1rem 0 2rem;">
+  <p><strong>Reference excerpt:</strong> original track, 3:00-3:15</p>
+  <audio controls src="/analysis/appendix-sounds/bright_lead_original.wav" style="width: 100%;"></audio>
+  <p style="margin-top: 0.75rem;"><strong>Current synth render:</strong> export of the patch above</p>
+  <audio controls src="/analysis/appendix-sounds/bright_lead_candidate.wav" style="width: 100%;"></audio>
+  <img
+    src="/analysis/appendix-sounds/bright_lead_pair_spectrogram.png"
+    alt="Bright lead spectrogram comparison: original on the left, synth on the right"
+    style="width: 100%; margin-top: 0.75rem; border-radius: 8px;"
+  />
+</div>
+
+**Current comparison notes:**
+
+- This is the **closest** match so far
+- Attack rate is only **0.14/sec higher** than the source
+- Spectral centroid is only about **17 Hz lower**
+- It still has less low support than the source, but this one now lands in the right family by both ear and metric
+
+### 5. Analysis-based string sketch
+
+This final example treats the four behaviors like arrangement tools instead of four separate demos.
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.34)
+
+const darkBed = p => stack(
+  p.s("triangle")
+    .attack(0.11).decay(0.2).sustain(0.36).release(0.4)
+    .lpf(1450)
+    .gain(0.14),
+  p.s("sawtooth")
+    .attack(0.12).decay(0.16).sustain(0.14).release(0.18)
+    .lpf(2100)
+    .gain(0.09),
+  p.s("sine")
+    .attack(0.04).decay(0.1).sustain(0.06).release(0.08)
+    .gain(0.03)
+)
+
+const accentedBow = p => stack(
+  p.s("triangle")
+    .attack(0.014).decay(0.14).sustain(0.34).release(0.26)
+    .lpf(1200)
+    .gain(0.12),
+  p.s("sine")
+    .attack(0.01).decay(0.1).sustain(0.18).release(0.18)
+    .gain(0.075),
+  p.s("sawtooth")
+    .attack(0.012).decay(0.05).sustain(0.06).release(0.05)
+    .lpf(1950)
+    .gain(0.03),
+  p.s("triangle")
+    .attack(0.016).decay(0.11).sustain(0.18).release(0.16)
+    .lpf(1500)
+    .gain(0.05)
+)
+
+const repeatedBow = p => stack(
+  p.s("triangle")
+    .attack(0.008).decay(0.2).sustain(0.3).release(0.18)
+    .lpf(980)
+    .gain(0.11),
+  p.s("sine")
+    .attack(0.006).decay(0.16).sustain(0.24).release(0.16)
+    .gain(0.09),
+  p.s("sawtooth")
+    .attack(0.01).decay(0.06).sustain(0.04).release(0.04)
+    .lpf(1650)
+    .gain(0.032)
+)
+
+const brightLead = p => stack(
+  p.s("sawtooth")
+    .attack(0.05).decay(0.22).sustain(0.52).release(0.7)
+    .lpf(sine.range(2300, 3300).slow(5))
+    .gain(0.19),
+  p.s("triangle")
+    .attack(0.07).decay(0.18).sustain(0.3).release(0.44)
+    .lpf(1750)
+    .gain(0.06),
+  p.s("sine")
+    .attack(0.04).decay(0.12).sustain(0.16).release(0.2)
+    .gain(0.05)
+)
+
+stack(
+  darkBed(note("d3@4 ~@1 a2@3 bb2@3 ~@1 g2@4 a2@2")),
+  repeatedBow(note("~ d3 d3 a2 d3 d3 ~ ~")).slow(2).gain(0.85),
+  stack(
+    accentedBow(note("a3@3 c4@2 e4@2")),
+    accentedBow(note("a4@3 c5@2 e5@2")).gain(0.7)
+  ).gain(0.8),
+  stack(
+    brightLead(note("f4@4 ~@2 bb4@3 d5@3 ~@2 c5@2")),
+    brightLead(note("f3@4 ~@2 bb3@3 d4@3 ~@2 c4@2")).gain(0.55)
+  )
+)`}
+/>
+
+<Box>
+
+**What the analysis taught us:**
+- A believable string part usually needs **multiple articulation patches**, not one "violin preset"
+- Fast bowed passages sound more real when you **re-trigger notes** instead of stretching one envelope
+- Darker string beds need more **triangle and low-mid energy**
+- Singing leads need more **sawtooth and upper-mid movement**
+- Side-by-side comparison matters: some earlier patches looked plausible in code but clearly failed once we listened against the original clip
+
+**Try this next:**
+- Make the repeated-bow patch more nervous by changing `note("d3 d3 a2 d3 d3")` to `note("d3*5")`
+- Make the dark bed brighter by raising the sawtooth cutoff above `2100`
+- Make the bright lead more orchestral by adding a second, quieter high layer one octave up
+
+</Box>
+
+---
+
+## Practical sound-design shortcuts
+
+| If you want... | Start with... |
+|----------------|---------------|
+| **Sub bass** | `sine` + low `lpf()` + fast attack |
+| **Warm bass** | `triangle` + short decay + medium sustain |
+| **Bright lead** | `sawtooth` + faster attack + medium filter |
+| **Soft pad** | `triangle` or layered `triangle` + `sine` + long attack/release |
+| **String section** | `sawtooth` + `triangle` + slower attack + high sustain |
+| **Retro edge** | `square` + short attack + a touch of `shape()` |
+
+---
+
+## More resources
+
+- **Lesson 02 · Sound Lab** for the full introduction to waveforms, ADSR, and filters
+- **Strudel documentation**: [strudel.cc/learn](https://strudel.cc/learn)
+
+**Happy sound building!**

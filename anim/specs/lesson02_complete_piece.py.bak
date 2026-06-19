@@ -1,0 +1,142 @@
+"""
+Lesson 02 Step 9: Complete Melodic Piece
+Shows how all elements combine into a full composition
+"""
+
+from anim.video_dsl import Video, Scene, Audio
+from anim.video_dsl.actions import Write, FadeIn
+from anim.video_dsl.components import CodeBlock, LayerStack, CompositionView
+from anim.video_dsl.runtime import DeclarativeScene
+
+video = Video(
+    title="Lesson 02 Step 9 · Complete Piece",
+    duration=55,
+    pattern='stack(note("0 2 4 5").slow(2).cutoff(sine.range(500,2000).slow(4)), note("7 5 4 2"), note("0").octave(2))',
+    audio=Audio(pattern_file="", voiceover_service="gtts"),
+)
+
+video.scenes = [
+    Scene(
+        name="intro",
+        duration=8,
+        voiceover="Let's combine everything: layered melodies, bass, rhythm, and automation.",
+        visuals=[
+            FadeIn(
+                target=CompositionView(
+                    show_title="Complete Melodic Piece",
+                    components=["Melody", "Harmony", "Bass", "Automation"]
+                ),
+                duration=3.0
+            )
+        ]
+    ),
+    
+    Scene(
+        name="build_layer_1",
+        duration=12,
+        voiceover="Start with a slow harmonic layer. Long notes with a sweeping filter create atmosphere.",
+        visuals=[
+            Write(
+                target=CodeBlock(code='note("0 2 4 5").slow(2)\n  .cutoff(sine.range(500, 2000).slow(4))'),
+                duration=3.0
+            ),
+            FadeIn(
+                target=LayerStack(
+                    layers=[
+                        {
+                            "notes": [0, 2, 4, 5],
+                            "durations": [2, 2, 2, 2],
+                            "color": "#5cb3ff",
+                            "label": "Harmony",
+                            "automation": "cutoff"
+                        }
+                    ],
+                    show_waveform=True
+                ),
+                duration=3.0
+            )
+        ]
+    ),
+    
+    Scene(
+        name="add_melody",
+        duration=12,
+        voiceover="Add a faster melodic line on top. It dances over the slow harmony.",
+        visuals=[
+            Write(
+                target=CodeBlock(code='note("7 5 4 2").s("triangle")'),
+                duration=2.0
+            ),
+            FadeIn(
+                from_obj=LayerStack(
+                    layers=[
+                        {"notes": [0, 2, 4, 5], "durations": [2, 2, 2, 2], "color": "#5cb3ff", "label": "Harmony"}
+                    ]
+                ),
+                to_obj=LayerStack(
+                    layers=[
+                        {"notes": [0, 2, 4, 5], "durations": [2, 2, 2, 2], "color": "#5cb3ff", "label": "Harmony"},
+                        {"notes": [7, 5, 4, 2], "durations": [1, 1, 1, 1], "color": "#FF6B6B", "label": "Melody"}
+                    ],
+                    show_interaction=True
+                ),
+                duration=3.0
+            )
+        ]
+    ),
+    
+    Scene(
+        name="add_bass",
+        duration=13,
+        voiceover="A deep bass note anchors everything. The complete texture now has depth and movement.",
+        visuals=[
+            Write(
+                target=CodeBlock(code='note("0").octave(2).s("sawtooth")'),
+                duration=2.0
+            ),
+            FadeIn(
+                from_obj=LayerStack(
+                    layers=[
+                        {"notes": [0, 2, 4, 5], "color": "#5cb3ff", "label": "Harmony"},
+                        {"notes": [7, 5, 4, 2], "color": "#FF6B6B", "label": "Melody"}
+                    ]
+                ),
+                to_obj=LayerStack(
+                    layers=[
+                        {"notes": [0, 2, 4, 5], "color": "#5cb3ff", "label": "Harmony"},
+                        {"notes": [7, 5, 4, 2], "color": "#FF6B6B", "label": "Melody"},
+                        {"notes": [0], "octave": 2, "color": "#9C27B0", "label": "Bass"}
+                    ],
+                    show_complete_view=True
+                ),
+                duration=4.0
+            )
+        ]
+    ),
+    
+    Scene(
+        name="complete_code",
+        duration=10,
+        voiceover="Here's the complete code. Each element serves a purpose in the musical texture.",
+        visuals=[
+            FadeIn(
+                target=CodeBlock(
+                    code='stack(\n  note("0 2 4 5").slow(2)\n    .cutoff(sine.range(500, 2000).slow(4)),\n  note("7 5 4 2").s("triangle"),\n  note("0").octave(2).s("sawtooth")\n)',
+                    show_complete=True
+                ),
+                duration=3.0
+            ),
+            FadeIn(
+                target=CompositionView(
+                    show_all_layers=True,
+                    highlight_interactions=True
+                ),
+                duration=3.0
+            )
+        ]
+    )
+]
+
+
+class Lesson02CompletePieceScene(DeclarativeScene):
+    video = video

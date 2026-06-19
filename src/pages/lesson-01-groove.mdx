@@ -1,0 +1,660 @@
+---
+title: Lesson 01 · Pulse & Groove Foundations
+layout: ../layouts/LessonLayout.astro
+---
+
+import { MiniRepl } from '../components/MiniRepl';
+import { Box } from '../components/Box';
+import VideoPlayer from '../components/VideoPlayer.astro';
+
+# Lesson 01 · Pulse & Groove Foundations
+
+**Goal:** Feel the Strudel event cycle, lock a danceable pulse, and learn how mini-notation maps to bar structure.
+
+In this lesson, you'll build a complete drum groove step by step, learning core Strudel concepts as you go. Each code example builds on the previous one, so run them in order and listen to the differences!
+
+## 🎯 What You'll Learn
+
+Think of music-making like building with LEGO blocks, but instead of physical pieces, you're arranging **sounds in time**. By the end of this lesson, you'll understand:
+
+- How Strudel thinks about time (spoiler: it's circular, like a clock!)
+- How to place drum hits exactly where you want them
+- How to layer multiple patterns to create a full groove
+- How to shape your sounds with effects
+
+**No music theory required!** If you can count to 4 and click play, you're ready.
+
+---
+
+## Understanding Time: The Cycle
+
+Before we make any sounds, let's understand how Strudel thinks about time.
+
+**Imagine a clock face**. Instead of 12 hours, picture the circle divided into beats. One complete rotation around this clock is called a **cycle** - it's Strudel's basic unit of time. Everything repeats in cycles, like a loop.
+
+<VideoPlayer
+  src="/anim/videos/lesson01_cycle_clock/480p15/Lesson01CycleClockScene.mp4?v=20251202-1215"
+  caption="Visualizing the cycle as a clock - one rotation = one complete loop"
+/>
+
+> 💡 **Why cycles matter**: Unlike traditional music notation that uses measures and beats, Strudel uses cycles. This makes it super easy to create repeating patterns and complex polyrhythms. Think of it like a record player - the cycle is one rotation of the record.
+
+---
+
+## Step 1: Loading Samples and Setting Tempo
+
+Before making any sounds, we need to load a sample library and set our tempo.
+
+**What are samples?** Think of them as a huge library of pre-recorded drum sounds - kicks, snares, hi-hats, and hundreds more. We're loading a collection called "Dirt Samples" which has been used by electronic musicians for years.
+
+<MiniRepl
+  client:visible
+  tune={`samples('github:tidalcycles/dirt-samples')
+setcps(0.95)`}
+/>
+
+**Try it:**
+1. Click the ▶️ play button above
+2. You won't hear anything yet - this just downloads the sound library
+3. The console will show loading progress
+
+> **What's happening?**
+> - `samples()` downloads the Dirt sample library from GitHub (first time might take a moment!)
+> - `setcps(0.9)` sets the **tempo** to 0.9 **c**ycles **p**er **s**econd
+> - **CPS to BPM translation**: 0.9 CPS ≈ 54 BPM (beats per minute). Most dance music is 120-140 BPM, so we're at a chill, head-nodding pace.
+> - A "cycle" is Strudel's basic time unit - one complete loop through your pattern
+
+<VideoPlayer
+  src="/anim/videos/lesson01_swing_tempo/480p15/TempoVisualization.mp4"
+  caption="Understanding tempo: How CPS relates to BPM"
+/>
+
+<Box>
+
+**Experiment:**
+- Try `setcps(0.5)` for a slower tempo
+- Try `setcps(1.2)` for a faster tempo
+
+</Box>
+
+---
+
+## Step 2: Your First Kick Drum
+
+Now for the moment of truth - let's make some noise! We'll create a simple "four-on-the-floor" kick pattern. This is the heartbeat of house, techno, and most dance music.
+
+**What's a kick drum?** It's the deep, booming sound that makes your chest vibrate at concerts. In our code, it's called `"bd"` (bass drum).
+
+<MiniRepl
+  client:visible
+  tune={`samples('github:tidalcycles/dirt-samples')
+setcps(0.9)
+
+s("bd*4")`}
+/>
+
+**Try it:**
+1. Click ▶️ to hear it play
+2. Press the ⏹️ stop button when you want silence
+3. Notice the steady, hypnotic pulse - this is your foundation!
+
+<VideoPlayer
+  src="/anim/videos/lesson01_cycle_clock/480p15/EventDistribution.mp4"
+  caption='Understanding "bd*4": 4 kick drums evenly distributed around the cycle'
+/>
+
+> **What's happening?**
+> - `s()` is short for "sound" - it plays samples
+> - `"bd"` selects the bass drum (kick) sample from our library
+> - `*4` means "multiply" - **play this sound 4 times** per cycle
+> - Together: "Play the bass drum 4 times, evenly spaced, in one cycle"
+> - This creates a steady kick on every beat (1-2-3-4, 1-2-3-4...)
+
+Think of `*4` like making 4 equal slices of a pizza. Each slice gets one kick drum hit.
+
+<Box>
+
+**Experiment:**
+- Try `s("bd*8")` - what happens? (Hint: Double-time!)
+- Try `s("bd*2")` - how does it change? (Half-speed, more spacious)
+- Try `s("sd*4")` to hear a snare drum instead (higher, snappier sound)
+
+<VideoPlayer
+  src="/anim/videos/lesson01_mini_notation/480p15/MiniNotationMultiply.mp4"
+  caption="The * operator: More multiplication = More events per cycle"
+/>
+
+</Box>
+
+---
+
+## Step 3: Adding the Snare Backbeat
+
+A kick alone is boring. Let's add a snare drum on beats 2 and 4 - this is called the **backbeat**, and it's what makes you want to clap along!
+
+**What's a snare?** The crisp, sharp sound you clap to. In marching bands, it's the drum that goes "crack!" In our code: `"sn"`.
+
+<MiniRepl
+  client:visible
+  tune={`samples('github:tidalcycles/dirt-samples')
+setcps(0.9)
+
+stack(
+  s("bd*4"),
+  s("~ sn ~ sn")
+)`}
+/>
+
+**Try it:**
+Now you've got a real groove going! The kick (boom) and snare (crack) together create that classic "boom-crack-boom-crack" rhythm.
+
+<VideoPlayer
+  src="/anim/videos/lesson01_mini_notation/480p15/MiniNotationRests.mp4"
+  caption="Using ~ for silence: Creating the snare backbeat"
+/>
+
+> **What's happening?**
+> - `stack()` plays multiple patterns **at the same time** - like having two drummers
+> - The `~` symbol means **"rest"** or **"silence"** - a moment of quiet
+> - The pattern `"~ sn ~ sn"` reads as: [silence, SNARE, silence, SNARE]
+> - The snare lands on beats 2 and 4, creating the backbeat
+> - Meanwhile, the kick keeps playing its steady `"bd*4"` pattern underneath
+
+**Musical insight**: The backbeat (2 and 4) is why you naturally clap on those beats at concerts. It's built into almost all popular music!
+
+<Box>
+
+**Experiment:**
+- Try `s("~ sn ~ ~")` - snare only on beat 2
+- Try `s("~ ~ ~ sn")` - snare only on beat 4
+- Try `s("~ sn ~ sn ~ sn")` - what pattern is this?
+
+</Box>
+
+---
+
+## Step 4: Adjusting Volumes
+
+Great! But the snare might be too loud or too quiet. Let's balance our mix with **gain controls** (volume knobs).
+
+<MiniRepl
+  client:visible
+  tune={`samples('github:tidalcycles/dirt-samples')
+setcps(0.9)
+
+stack(
+  s("bd*4").gain(1.05),
+  s("~ sn ~ sn").gain(0.85)
+)`}
+/>
+
+**Try it:**
+Notice how the mix sounds more balanced now - the kick punches through while the snare sits nicely in the groove.
+
+> **What's happening?**
+> - `.gain()` controls the **volume** of a pattern (like turning a knob)
+> - `1.0` = normal volume (100%)
+> - `0.85` = quieter (85% volume)
+> - `1.05` = slightly louder (105% volume)
+> - Each layer can have its own independent volume
+> - **Mixing tip**: Kick drums usually need to be louder to feel powerful, snares can be slightly softer
+
+Think of gain like the individual volume sliders on a mixing board - each sound gets its own control.
+
+<Box>
+
+**Experiment:**
+- Try `.gain(1.5)` on the kick - too loud?
+- Try `.gain(0.3)` on the snare - too quiet?
+- Find your own balance that sounds good
+
+</Box>
+
+---
+
+## Step 5: Adding Hi-Hats
+
+Time to add some energy! **Hi-hats** are those crisp, shimmery cymbal sounds that keep the rhythm moving forward. They're like the heartbeat on top of the heartbeat.
+
+<MiniRepl
+  client:visible
+  tune={`samples('github:tidalcycles/dirt-samples')
+setcps(0.9)
+
+stack(
+  s("bd*4").gain(1.05),
+  s("~ sn ~ sn").gain(0.85),
+  s("hh*8").gain(0.6)
+)`}
+/>
+
+**Try it:**
+The groove is coming alive! The hi-hats add a driving, pulsing energy.
+
+<VideoPlayer
+  src="/anim/videos/lesson01_stack_layers/480p15/StackLayers.mp4"
+  caption="Visualizing stack(): How multiple patterns combine into a full groove"
+/>
+
+> **What's happening?**
+> - `"hh*8"` plays the **hi-hat** 8 times per cycle
+> - This creates a steady **eighth-note** pulse (twice as fast as the kick)
+> - We keep it quiet with `.gain(0.6)` so it doesn't overpower - hi-hats should shimmer in the background
+> - Now we have 3 layers playing simultaneously: kick (low), snare (mid), hi-hat (high)
+
+**Frequency spectrum tip**: Notice how we're filling out the sound - kick (low frequencies), snare (mid), hi-hats (high). This creates a fuller, richer groove!
+
+<Box>
+
+**Experiment:**
+- Try `"hh*16"` for sixteenth notes
+- Try `"hh*4"` for quarter notes
+- Try different hi-hat samples: `"hh:1"`, `"hh:2"`, `"hh:3"`
+
+</Box>
+
+---
+
+## Step 6: Adding Effects to Hi-Hats
+
+Now let's shape the sound itself using **audio effects**! Think of effects like Instagram filters, but for sound.
+
+<MiniRepl
+  client:visible
+  tune={`samples('github:tidalcycles/dirt-samples')
+setcps(0.9)
+
+stack(
+  s("bd*4").gain(1.05),
+  s("~ sn ~ sn").gain(0.85),
+  s("[hh hh hh hh] [~ hh] ~ [hh:1]")
+    .shape(0.45)
+    .cutoff(4200)
+    .gain(0.65)
+)`}
+/>
+
+**Try it:**
+The hi-hats should sound tighter, crunchier, and more controlled now - less sharp, more smooth.
+
+<VideoPlayer
+  src="/anim/videos/lesson01_effects/480p15/AudioEffects.mp4?v=20251206-1351"
+  caption="Understanding audio effects: Cutoff filters, distortion, and reverb"
+/>
+
+> **What's happening?**
+> - `.shape(0.45)` adds **distortion/saturation** - like overdriving a guitar amp, it adds warmth and grit (range: 0 = clean, 1 = heavily distorted)
+> - `.cutoff(4200)` applies a **low-pass filter** at 4200 Hz - this removes the super high frequencies, making the sound less harsh (like putting a blanket over a speaker)
+> - Effects chain together with `.` - you can stack as many as you want!
+> - **Sound design insight**: Cutoff + shape is a classic combo to tame aggressive hi-hats
+
+**Real-world analogy**:
+- `shape()` = adding grit/dirt to the sound (like distortion pedal)
+- `cutoff()` = turning down the "treble" knob (filtering out brightness)
+
+<Box>
+
+**Experiment:**
+- Try `.shape(0.8)` for more distortion
+- Try `.cutoff(8000)` for brighter sound
+- Try `.cutoff(1200)` for darker, muffled sound
+- Try removing `.shape()` - what's the difference?
+
+</Box>
+
+---
+
+## Step 7: Adding Room Reverb to Snare
+
+Let's add some **space** to our snare - make it sound like it's in a room instead of isolated in a vacuum!
+
+<MiniRepl
+  client:visible
+  tune={`samples('github:tidalcycles/dirt-samples')
+setcps(0.9)
+
+stack(
+  s("bd*4").gain(1.05),
+  s("~ sn ~ sn").gain(0.85).room(0.1),
+  s("[hh hh hh hh] [~ hh] ~ [hh:1]")
+    .shape(0.45)
+    .cutoff(4200)
+    .gain(0.65)
+)`}
+/>
+
+**Try it:**
+The snare now has a subtle sense of space around it - like it's in a small room rather than a closet.
+
+> **What's happening?**
+> - `.room(0.1)` adds **reverb** (range: 0 = bone dry, 1 = cathedral hall)
+> - `0.1` is a subtle amount - just enough to add dimension without washing out the sound
+> - Reverb simulates sound bouncing off walls - it makes the snare feel like it's in a physical space
+> - **Mixing wisdom**: A little reverb goes a long way! Too much and everything sounds muddy.
+
+**Real-world analogy**:
+- `room(0.1)` = small practice room
+- `room(0.5)` = concert hall
+- `room(0.9)` = giant cathedral
+
+<Box>
+
+**Experiment:**
+- Try `.room(0.5)` for a bigger room
+- Try `.room(0.9)` for a huge hall reverb
+- Try adding `.room()` to the kick or hi-hats
+
+</Box>
+
+---
+
+## Step 8: Adding Sub Bass
+
+Now let's add a bass line to anchor the groove:
+
+<MiniRepl
+  client:visible
+  tune={`samples('github:tidalcycles/dirt-samples')
+setcps(0.9)
+
+stack(
+  s("bd*4").gain(1.05),
+  s("~ sn ~ sn").gain(0.85).room(0.1),
+  s("[hh hh hh hh] [~ hh] ~ [hh:1]")
+    .shape(0.45)
+    .cutoff(4200)
+    .gain(0.65),
+  n("0 0 7 5").slow(2).s("bass")
+    .cutoff(900)
+    .gain(0.55)
+)`}
+/>
+
+**Try it:**
+You now have a complete groove with bass!
+
+> **What's happening?**
+> - `n()` selects different samples by index number
+> - `"0 0 7 5"` chooses samples 0, 0, 7, and 5 from the bass folder
+> - `.slow(2)` makes the pattern last 2 cycles instead of 1
+> - `.s("bass")` specifies which sample folder to use
+
+<Box>
+
+**Experiment:**
+- Try `n("0 0 0 0")` for a repetitive bass
+- Try `n("0 3 5 7")` for a different melody
+- Try `.slow(4)` for even slower changes
+- Try removing `.slow(2)` - what happens?
+
+</Box>
+
+---
+
+## Step 9: Adding Triplet Feel with Swing
+
+Here's where it gets funky! Let's add a **shuffled** hi-hat layer that creates a triplet groove - this gives the whole track a more human, less robotic feel.
+
+<MiniRepl
+  client:visible
+  tune={`samples('github:tidalcycles/dirt-samples')
+setcps(0.9)
+
+stack(
+  s("bd*4").gain(1.05),
+  s("~ sn ~ sn").gain(0.85).room(0.1),
+  s("[hh hh hh hh] [~ hh] ~ [hh:1]")
+    .shape(0.45)
+    .cutoff(4200)
+    .gain(0.65),
+  s("<hh ~>@3")
+    .gain(0.35)
+    .cutoff(3600)
+    .swing(0.12),
+  n("0 0 7 5").slow(2).s("bass")
+    .cutoff(900)
+    .gain(0.55)
+)`}
+/>
+
+**Try it:**
+Feel that shuffle? The groove now has a subtle bounce that makes you want to nod your head differently!
+
+<VideoPlayer
+  src="/anim/videos/lesson01_swing_tempo/480p15/SwingTiming.mp4"
+  caption="Straight vs. swung timing: How .swing() creates that human groove"
+/>
+
+> **What's happening?**
+> - `<hh ~>` **alternates** between hi-hat and rest each time through
+> - `@3` creates **triplet subdivisions** - dividing each beat into 3 instead of 2 (this is that "12/8 feel" you hear in blues and jazz)
+> - `.swing(0.12)` **delays every other hit** slightly - instead of perfectly even timing, it goes: hit-wait-a-bit-hit-wait-a-bit
+> - This creates that classic "shuffled" or "swung" groove that sounds less robotic and more human
+> - We keep it quiet (`.gain(0.35)`) and darker (`.cutoff(3600)`) so it sits way in the background
+
+**Musical context**: This shuffle/swing feel is everywhere - from jazz and blues to modern hip-hop and house. It's the difference between a marching band (perfectly even) and a jazz drummer (loose and groovy)!
+
+<Box>
+
+**Experiment:**
+- Try `.swing(0.2)` for more shuffle
+- Try `.swing(0.05)` for subtle swing
+- Try removing `@3` - what's the difference?
+- Try `s("<hh hh ~>@3")` for a different pattern
+
+</Box>
+
+---
+
+## Step 10: Adding Variation with Probability
+
+Finally, let's make the groove evolve over time:
+
+<MiniRepl
+  client:visible
+  tune={`samples('github:tidalcycles/dirt-samples')
+setcps(0.9)
+
+stack(
+  s("bd*4").gain(1.05),
+  s("~ sn ~ sn").gain(0.85).room(0.1),
+  s("[hh hh hh hh] [~ hh] ~ [hh:1]")
+    .shape(0.45)
+    .cutoff(4200)
+    .gain(0.65),
+  s("<hh ~>@3")
+    .gain(0.35)
+    .cutoff(3600)
+    .swing(0.12),
+  n("0 0 7 5").slow(2).s("bass")
+    .cutoff(900)
+    .resonance(0.4)
+    .gain(0.55)
+)
+.sometimesBy(0.25, x => x.degradeBy(0.3))`}
+/>
+
+**Try it:**
+The groove now has some randomness - it won't sound exactly the same each time!
+
+> **What's happening?**
+> - `.sometimesBy(0.25, ...)` applies an effect 25% of the time
+> - `x => x.degradeBy(0.3)` randomly removes 30% of events
+> - This creates subtle breaks and variation
+> - `.resonance(0.4)` adds a filter resonance peak to the bass
+
+<Box>
+
+**Experiment:**
+- Try `.sometimesBy(0.5, ...)` for more variation
+- Try `.sometimesBy(0.1, ...)` for less variation
+- Try `x => x.degradeBy(0.8)` for more aggressive cuts
+- Try other effects like `x => x.fast(2)` or `x => x.gain(0.5)`
+
+</Box>
+
+---
+
+## Visual Reference: Timeline vs Cycle
+
+Your ears already understand this groove, but it helps to **see** how every hit lines up. These three reference animations (`ReferenceLinear`, `ReferenceCircular`, and `LinearToCircularMorph`) show the exact same pattern you just coded from three angles.
+
+<VideoPlayer
+  src="/anim/videos/lesson01_reference_linear/480p15/ReferenceLinear.mp4"
+  caption='Linear reference: bd*4, ~ sn ~ sn, hh*8 laid out like a DAW timeline'
+ />
+
+> **What to watch for:** The kick, snare, and hi-hat each get their own lane, and the playhead sweeps left to right so you can count along "1-2-3-4" like a sequencer.
+
+<VideoPlayer
+  src="/anim/videos/lesson01_reference_circular/480p15/ReferenceCircular.mp4"
+  caption="Circular reference: The same pattern looping on concentric cycles"
+ />
+
+> **What to watch for:** Imagine a vinyl record—inner circle = kick, middle = snare, outer = hats. One full rotation of the playhead equals one Strudel cycle.
+
+<VideoPlayer
+  src="/anim/videos/lesson01_reference_morph/480p15/LinearToCircularMorph.mp4"
+  caption="Morph reference: See the timeline physically wrap into the circular view"
+ />
+
+> **What to watch for:** The morph proves the two perspectives are identical, so whether you think in straight lines or loops, you're working with the same timing math.
+
+<Box>
+
+**Experiment:**
+- Clap (or tap your desk) every time the snare dots light up to feel beats 2 and 4
+- Count "1-and-2-and-3-and-4-and" while the hi-hats in each view pulse to lock in subdivisions
+- Rewind the morph and pause mid-animation to sketch your own hybrid timeline → circle diagram
+
+</Box>
+
+---
+
+## Complete Final Pattern
+
+Here's the complete groove we built together:
+
+<MiniRepl
+  client:visible
+  tune={`samples('github:tidalcycles/dirt-samples')
+setcps(0.9)
+
+stack(
+  // Kick pulse – bd sample four times per cycle
+  s("bd*4").gain(1.05),
+
+  // Snare backbeat – doubled speed to land on beats 2 and 4
+  s("~ sn ~ sn").gain(0.85).room(0.1),
+
+  // Hats – alternating closed and semi-open hits via bracket groups
+  s("[hh hh hh hh] [~ hh] ~ [hh:1]")
+    .shape(0.45)
+    .cutoff(4200)
+    .gain(0.65),
+
+  // Triplet shuffle hats – use @3 mini-notation to feel 12/8 phrasing
+  s("<hh ~>@3")
+    .gain(0.35)
+    .cutoff(3600)
+    .shape(0.5)
+    .swing(0.12),
+
+  // Sub bass – choose indices from the Dirt bass folder via n
+  n("0 0 7 5").slow(2).s("bass")
+    .cutoff(900)
+    .resonance(0.4)
+    .gain(0.55)
+)
+// Add swing and variation with occasional degradation
+.sometimesBy(0.25, x => x.degradeBy(0.3))`}
+/>
+
+---
+
+## Your Creative Challenges
+
+Now that you understand how the groove works, try these modifications:
+
+### Challenge 1: Change the Style
+- Replace `"bd"` with `"sd"`, `"cp"`, or `"gabba"` for different kick sounds
+- Try `.bank("RolandTR808")` on your drums for classic 808 sounds
+- Change the tempo with `setcps(1.3)` for faster energy
+
+### Challenge 2: Add More Variation
+- Add `.every(4, x => x.degradeBy(0.5))` to the hi-hats for breakdown moments
+- Try `.sometimes(x => x.fast(2))` on the snare for fills
+- Add `.jux(rev)` to any layer to pan a reversed version to the other speaker
+
+### Challenge 3: Modify the Bass Line
+- Try `n("0 0 12 7")` for a different melodic contour
+- Add `.note(7)` to transpose the bass up
+- Try `.lpf(400)` for even deeper sub bass
+
+### Challenge 4: Experiment with Time
+- Use `.fast(2)` on the entire stack for double-time feel
+- Try `.slow(4)` on the bass for very slow changes
+- Add `|>` to layer patterns: `s("bd*4") |> s("~ ~ cp ~")`
+
+---
+
+## What You Learned
+
+Congratulations! You just built a complete, professional-sounding drum groove from scratch. Let's recap the superpowers you now have:
+
+### 🎯 Core Concepts
+✅ **Cycles** - Time as a circle, not a line (`samples()`, `setcps()`)
+✅ **Mini-notation** - The pattern language that makes complex rhythms easy:
+  - `*` for multiplication (`"bd*4"` = 4 kicks)
+  - `~` for rests/silence (`"~ sn"` = silence then snare)
+  - `[]` for grouping/subdivisions (`"[hh hh hh]"` = 3 hats in one beat)
+  - `<>` for alternation (`"<hh ~>"` = alternate between hit and rest)
+  - `@3` for triplets (divide into 3s instead of 2s)
+
+### 🎛️ Sound Shaping
+✅ **Layering** with `stack()` - Combining multiple patterns simultaneously
+✅ **Volume control** with `.gain()` - Balancing your mix
+✅ **Effects**:
+  - `.room()` = reverb (add space)
+  - `.shape()` = distortion (add grit)
+  - `.cutoff()` = filter (remove high/low frequencies)
+  - `.resonance()` = filter emphasis (add character)
+  - `.swing()` = humanize timing (add groove)
+
+### 🎨 Variation Techniques
+✅ **Time manipulation** - `.slow()`, `.fast()` to stretch or compress patterns
+✅ **Probability** - `.sometimesBy()`, `.degradeBy()` for controlled randomness
+✅ **Sample selection** - `n()` to choose different sounds from the same folder
+
+### 🧠 Big Picture Understanding
+
+**You now understand**: Music as code is about **patterns in time**. Instead of drawing notes on paper, you're describing rules that generate rhythms. This is incredibly powerful because:
+
+1. **It's live** - Change one number and hear it instantly
+2. **It's algorithmic** - You can create complex patterns with simple rules
+3. **It's expressive** - The same tools work for drums, melodies, harmonies, and beyond
+4. **It's fun** - Experimentation is encouraged, mistakes are interesting!
+
+**The musician's mindset**: You're not "programming" - you're **composing through code**. Every `.` is a creative choice, every number is a musical decision.
+
+Ready to build your own instruments? Continue to [Lesson 02 - Sound Lab](/lesson-02-sound-lab)!
+
+---
+
+## 🎓 Further Exploration
+
+Want to go deeper? Try these resources:
+
+- **Strudel Documentation**: [strudel.cc](https://strudel.cc) - Full reference for all functions
+- **Tidal Cycles Patterns**: Many of Strudel's patterns come from TidalCycles - explore their [pattern library](https://tidalcycles.org/docs/patternlib/)
+- **Mini-Notation Guide**: Deep dive into [mini-notation syntax](https://strudel.cc/learn/mini-notation)
+- **Audio Effects**: Learn about [digital audio effects](https://strudel.cc/learn/effects)
+
+### 💡 Project Ideas
+
+1. **Remix Challenge**: Take the final groove and change everything except the tempo
+2. **Genre Exploration**: Make a techno version (faster, darker), a breakbeat version (swing + degradation), or a minimal version (fewer elements)
+3. **Sound Design**: Explore other sample banks - try `samples('EmuSP12')` or search GitHub for custom packs
+4. **Live Performance**: Build multiple grooves and switch between them live!
+
+**Remember**: Every electronic music producer started exactly where you are now. Keep experimenting, trust your ears, and have fun!

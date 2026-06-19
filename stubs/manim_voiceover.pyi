@@ -1,0 +1,6 @@
+# Minimal manim_voiceover stub for mypy
+from typing import Any
+
+def Voiceover(*args: Any, **kwargs: Any) -> Any: ...
+
+def __getattr__(name: str) -> Any: ...

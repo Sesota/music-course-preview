@@ -1,0 +1,839 @@
+---
+title: Lesson 03 · Melodic Storytelling
+layout: ../layouts/LessonLayout.astro
+---
+
+import { MiniRepl } from '../components/MiniRepl';
+import { Box } from '../components/Box';
+import VideoPlayer from '../components/VideoPlayer.astro';
+
+# Lesson 03 · Melodic Storytelling
+
+**Goal:** Learn to create melodies using notes and scales, and bring them to life with automation and layering.
+
+In this lesson, you'll use the instruments you built in the Sound Lab to craft memorable melodies. You'll learn how notes work in Strudel, how scales make melody-writing easier, and how to add movement and expression through automation.
+
+## 🎯 What You'll Learn
+
+In Lessons 1 and 2, you mastered **rhythm, groove, and sound design**. Now we're adding **pitch** - the element that creates melody. Think of it like this:
+- **Rhythm** = when sounds happen (timing)
+- **Sound design** = how sounds are built (waveforms, envelopes)
+- **Pitch** = what notes happen (high or low)
+- **Melody** = rhythm + pitch working together to tell a story
+
+By the end of this lesson, you'll understand:
+
+- How to play notes and build scales
+- How to create melodic patterns that sound "in key"
+- How to automate parameters over time (like turning knobs slowly)
+- How to layer multiple melodies for richer textures
+
+**No music theory required!** If you know what "high" and "low" sounds mean, you're ready.
+
+---
+
+## Understanding Pitch: Notes and Numbers
+
+Before we make melodies, let's understand how Strudel thinks about pitch.
+
+**What's a note?** In traditional music, notes have letters: C, D, E, F, G, A, B. In Strudel, we use **numbers** instead. Think of it like a piano keyboard where each key has a number.
+
+**The magic number: 0 = C**
+- `0` = C (middle C on a piano)
+- `1` = C# (one key higher)
+- `2` = D
+- `3` = D#
+- `4` = E
+- `5` = F
+- And so on...
+
+**Why numbers?** It's easier to transpose (shift up/down) and create patterns with math!
+
+<Box>
+
+**Musical insight:** These numbers are called "MIDI notes" or "semitones." Musicians also call them "half-steps" - the smallest interval between two notes on a piano.
+
+</Box>
+
+---
+
+## Step 1: Your First Melody
+
+Let's start by playing a simple ascending melody. We'll use a custom lead instrument from the Sound Lab instead of drum samples.
+
+<div style="margin: 2rem 0; padding: 1.5rem; background: #1a1a1a; border-radius: 8px; border-left: 4px solid #4CAF50;">
+  <h3 style="margin-top: 0; color: #4CAF50;">📺 Visual Explanation: Notes as Numbers</h3>
+  <p style="margin-bottom: 1rem;">Watch how note numbers map to pitches on a vertical scale:</p>
+  
+  <VideoPlayer
+    src="/anim/videos/lesson02_pitch_intro/480p15/Lesson02PitchIntroScene.mp4"
+    caption="Animation shows: Note numbers (0-12) with corresponding note names, vertical pitch representation, and how negative numbers work"
+    enableChat={true}
+  />
+</div>
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.6)
+
+const melodyLead = p => p.s("sawtooth")
+  .attack(0.01).decay(0.25).sustain(0.4).release(0.4)
+  .lpf(2400)
+
+melodyLead(n("0 2 4 5 7").scale("C:major").transpose(12)
+)`}
+/>
+
+**Try it:**
+1. Click ▶️ to hear it play
+2. Listen to how each number creates a different pitch
+3. Notice it plays in a loop - each cycle repeats the 5-note pattern
+
+> **What's happening?**
+> - `n()` tells Strudel to play **pitches** instead of drum samples
+> - `"0 2 4 5 7"` are the note numbers (C D E F G - a major scale fragment)
+> - `melodyLead` is your Sound Lab lead (sawtooth + envelope + filter) so it stays bright without being harsh
+> - The 5 notes divide the cycle equally, creating an even rhythm
+> - This is the beginning of the C major scale - it sounds happy and familiar!
+
+**Real-world analogy**: Think of `n()` like pressing keys on a piano, and `melodyLead` like choosing which instrument plays those keys.
+
+<Box>
+
+**Experiment:**
+- Try `n("0 4 7").scale("C:major").transpose(12)` - this is a C major chord arpeggio (very common in music!)
+- Try `n("0 -2 -5").scale("C:major").transpose(12)` - negative numbers go lower than middle C
+- Try `n("12").scale("C:major").transpose(12)` - this is one octave (12 semitones) higher than 0
+- Try swapping `melodyLead` for a softer triangle-based lead or a string-style lead (slow attack, higher sustain)
+
+</Box>
+
+---
+
+## Step 2: Making Melodies Easier with Scales
+
+Typing numbers is fine, but there's an easier way! **Scales** let you pick notes that sound good together without knowing music theory.
+
+<div style="margin: 2rem 0; padding: 1.5rem; background: #1a1a1a; border-radius: 8px; border-left: 4px solid #4CAF50;">
+  <h3 style="margin-top: 0; color: #4CAF50;">📺 Visual Explanation: Scales as Filters</h3>
+  <p style="margin-bottom: 1rem;">See how scales filter the chromatic scale to keep only notes that sound good together:</p>
+  
+  <VideoPlayer
+    src="/anim/videos/lesson02_scales/480p15/Lesson02ScalesScene.mp4"
+    caption="Animation shows: Chromatic grid (all 12 notes) → Major scale filter → Scale quantization → Major vs Minor comparison"
+    enableChat={true}
+  />
+</div>
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.6)
+
+const melodyLead = p => p.s("sawtooth")
+  .attack(0.01).decay(0.25).sustain(0.4).release(0.4)
+  .lpf(2400)
+
+melodyLead(n("0 1 2 3 4 5 6 7")
+  .scale("C:major").transpose(12)
+)`}
+/>
+
+**Try it:**
+Now you're playing the C major scale! It sounds like "do-re-mi-fa-sol-la-ti-do" from The Sound of Music.
+
+> **What's happening?**
+> - `.scale("C:major").transpose(12)` tells Strudel to **map numbers to the C major scale**
+> - Now `0` = C, `1` = D, `2` = E, `3` = F, etc. (only the "white keys" on a piano)
+> - The scale **filters out** notes that sound dissonant (clashing)
+> - You can now use simple counting (0, 1, 2, 3...) and it always sounds "in key"!
+> - **Major scales** sound bright, happy, and uplifting
+
+**Why this matters**: With scales, you don't need to know music theory! Just pick numbers and the scale keeps you sounding good.
+
+<Box>
+
+**Experiment:**
+- Try `.scale("C:minor").transpose(12)` - sounds darker, more melancholic
+- Try `.scale("C:dorian").transpose(12)` - jazzy, mysterious vibe
+- Try `.scale("A:minor").transpose(12)` - same notes as C major, but starts on A (different mood!)
+- Try `.scale("D:major").transpose(12)` - shifts everything up to start on D
+
+**Common scales to explore:**
+- `"C:major"` - happy, bright (most pop music)
+- `"A:minor"` - sad, introspective (most rock ballads)
+- `"C:minor"` - dark, dramatic (film scores)
+- `"C:pentatonic"` - ancient, simple (blues, folk, rock solos)
+- `"C:dorian"` - funky, jazzy (Miles Davis, Daft Punk)
+
+</Box>
+
+---
+
+## Step 3: Adding Rhythm to Melody
+
+Right now, every note is evenly spaced. Let's add rhythmic interest using mini-notation from Lesson 1!
+
+<div style="margin: 2rem 0; padding: 1.5rem; background: #1a1a1a; border-radius: 8px; border-left: 4px solid #9C27B0;">
+  <h3 style="margin-top: 0; color: #9C27B0;">📺 Visual Explanation: Melodic Rhythm</h3>
+  <p style="margin-bottom: 1rem;">Watch how rhythm patterns combine with pitch:</p>
+  
+  <VideoPlayer
+    src="/anim/videos/lesson02_melodic_rhythm/480p15/Lesson02MelodicRhythmScene.mp4"
+    caption="Animation shows: Even notes → Multiply (*) → Brackets [] → Complete rhythmic pattern"
+    enableChat={true}
+  />
+</div>
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.6)
+
+const melodyLead = p => p.s("sawtooth")
+  .attack(0.01).decay(0.25).sustain(0.4).release(0.4)
+  .lpf(2400)
+
+melodyLead(n("0*2 2 4 [5 7] 5 4 2*2 0")
+  .scale("C:major").transpose(12)
+  )
+  .gain(0.7)`}
+/>
+
+**Try it:**
+Now it has a real melodic shape - some notes are quick, some are held!
+
+> **What's happening?**
+> - `0*2` plays note 0 **twice as fast** (remember `*` from Lesson 1?)
+> - `[5 7]` **groups** two notes into one beat (subdivision)
+> - `2*2` creates quick repeated notes at the end
+> - The melody now has **phrasing** - it feels like a musical sentence with commas and periods
+> - `.gain(0.7)` keeps the volume comfortable
+
+**Musical insight**: Great melodies have **rhythm**! Not all notes should be the same length. Mix short bursts (`*2`) with longer notes to create interest.
+
+<Box>
+
+**Experiment:**
+- Try `n("0 ~ 4 ~").scale("C:major").transpose(12)` to add rests (silence between notes)
+- Try `n("0!4").scale("C:major").transpose(12)` to repeat the same note 4 times (! means repeat)
+- Try `n("[0 2 4]*2").scale("C:major").transpose(12)` to play the whole group twice as fast
+- Try different note combinations: `"0 3 5 7"` or `"7 5 4 2 0"`
+
+</Box>
+
+---
+
+## Step 4: Adding Bass to Support the Melody
+
+Every melody needs a foundation. Let's add a bass line that supports our melody.
+
+<div style="margin: 2rem 0; padding: 1.5rem; background: #1a1a1a; border-radius: 8px; border-left: 4px solid #9C27B0;">
+  <h3 style="margin-top: 0; color: #9C27B0;">📺 Visual Explanation: Bass Support</h3>
+  <p style="margin-bottom: 1rem;">See how bass provides harmonic foundation:</p>
+  
+  <VideoPlayer
+    src="/anim/videos/lesson02_bass/480p15/Lesson02BassScene.mp4"
+    caption="Animation shows: Melody alone → octave() shifts down → stack() combines layers → Frequency spectrum view"
+    enableChat={true}
+  />
+</div>
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.6)
+
+const melodyLead = p => p.s("sawtooth")
+  .attack(0.01).decay(0.25).sustain(0.4).release(0.4)
+  .lpf(2200)
+
+const myBass = p => p.s("sawtooth")
+  .attack(0.01).decay(0.2).sustain(0.6).release(0.3)
+  .lpf(600)
+
+stack(
+  // Melody
+  melodyLead(n("0*2 2 4 [5 7] 5 4 2*2 0")
+    .scale("C:major").transpose(12)
+    )
+    .gain(0.6),
+  
+  // Bass
+  myBass(n("0 0 5 5")
+    .scale("C:major").transpose(12)
+    )
+    .gain(0.8)
+    .add(-12)
+)`}
+/>
+
+**Try it:**
+Now you have harmony! The bass grounds the melody and makes it feel fuller.
+
+> **What's happening?**
+> - `stack()` plays both patterns simultaneously (remember from Lesson 1!)
+> - The bass plays `"0 0 5 5"` - simple, repetitive foundation
+> - `.add(-12)` shifts the bass **one octave lower** (12 semitones = 1 octave)
+> - `myBass` uses a low-pass filtered sawtooth so the low end stays warm and focused
+> - The lead has a built-in low-pass filter so the top end stays smooth
+> - The melody and bass together create **harmony** - multiple notes working together
+
+**Real-world analogy**: 
+- Melody = the singer (high, featured)
+- Bass = the bass guitar (low, foundational)
+
+<Box>
+
+**Experiment:**
+- Try `.add(-24)` for super deep bass
+- Try `n("0 5 7 5").scale("C:major").transpose(12)` for a more interesting bass line
+- Try defining a `subBass` with `s("sine")` and a low filter for even smoother low end
+- Try removing `.add(-12)` - what happens when bass is in the same range?
+
+</Box>
+
+---
+
+## Step 5: Introduction to Automation
+
+So far, everything stays the same. Real music **evolves** over time. Let's learn **automation** - changing parameters gradually.
+
+<div style="margin: 2rem 0; padding: 1.5rem; background: #1a1a1a; border-radius: 8px; border-left: 4px solid #FF6B6B;">
+  <h3 style="margin-top: 0; color: #FF6B6B;">📺 Visual Explanation: Parameter Automation</h3>
+  <p style="margin-bottom: 1rem;">Watch how automation curves control parameters over time:</p>
+  
+  <VideoPlayer
+    src="/anim/videos/lesson02_automation/480p15/Lesson02AutomationScene.mp4"
+    caption="Animation shows: Static parameter (flat line) → Sine wave automation → Range control (wide vs narrow) → Speed control (slow vs fast)"
+    enableChat={true}
+  />
+</div>
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.6)
+
+const melodyLead = p => p.s("sawtooth")
+  .attack(0.01).decay(0.25).sustain(0.4).release(0.4)
+  .lpf(2400)
+
+melodyLead(n("0 2 4 5 7 5 4 2")
+  .scale("C:major").transpose(12)
+  )
+  .cutoff(sine.range(500, 3000).slow(4))
+  .gain(0.7)`}
+/>
+
+**Try it:**
+Listen to how the sound gets brighter and darker over time - like someone's slowly turning a knob!
+
+> **What's happening?**
+> - `sine` creates a **wave** that moves smoothly up and down
+> - `.range(500, 3000)` sets the wave to go from 500 Hz to 3000 Hz
+> - `.slow(4)` makes the wave take **4 cycles** to complete one up-down movement
+> - The cutoff filter now **moves** instead of staying fixed at one value
+> - This creates that classic "filter sweep" sound from electronic music!
+
+**Real-world analogy**: Imagine a sound engineer slowly turning the "brightness" knob on a mixer - that's automation!
+
+**Why this matters**: Automation brings **movement** and **life** to electronic music. Static sounds get boring; moving sounds keep listeners engaged.
+
+<Box>
+
+**Experiment:**
+- Try `.slow(2)` for faster movement
+- Try `.slow(8)` for slow, subtle changes
+- Try `.range(200, 5000)` for more dramatic sweeps
+- Try `saw` instead of `sine` for a ramping filter (goes up gradually, drops suddenly)
+- Try automating `.gain()`: `.gain(sine.range(0.3, 0.8).slow(3))`
+
+**Other automation signals:**
+- `sine` - smooth up and down (wave)
+- `saw` - ramp up and drop (sawtooth)
+- `square` - instantly switch between two values (on/off)
+- `rand` - random values (chaos!)
+
+</Box>
+
+---
+
+## Step 6: Automating Multiple Parameters
+
+Let's get fancy and automate two things at once - filter cutoff AND resonance!
+
+<div style="margin: 2rem 0; padding: 1.5rem; background: #1a1a1a; border-radius: 8px; border-left: 4px solid #FF6B6B;">
+  <h3 style="margin-top: 0; color: #FF6B6B;">📺 Visual Explanation: Multiple Automations</h3>
+  <p style="margin-bottom: 1rem;">Watch how multiple parameters interact:</p>
+  
+  <VideoPlayer
+    src="/anim/videos/lesson02_multiple_automation/480p15/Lesson02MultipleAutomationScene.mp4"
+    caption="Animation shows: Single automation → Adding second automation → Different speeds → Parameter interaction → Phase drift"
+    enableChat={true}
+  />
+</div>
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.6)
+
+const melodyLead = p => p.s("sawtooth")
+  .attack(0.01).decay(0.25).sustain(0.4).release(0.4)
+  .lpf(2400)
+
+melodyLead(n("0 2 4 5 7 5 4 2")
+  .scale("C:major").transpose(12)
+  )
+  .cutoff(sine.range(500, 3000).slow(4))
+  .resonance(sine.range(0, 10).slow(3))
+  .gain(0.6)`}
+/>
+
+**Try it:**
+Now it sounds more alive - the filter not only sweeps, but the resonance adds emphasis to certain frequencies!
+
+> **What's happening?**
+> - `.cutoff()` sweeps the filter frequency (brightness)
+> - `.resonance()` adds a **peak boost** at the cutoff frequency (makes it more pronounced)
+> - They move at **different speeds** (`.slow(4)` vs `.slow(3)`) creating complex movement
+> - When both automate together, you get that classic **acid techno** sound!
+> - The `.range(0, 10)` on resonance goes from subtle to extreme
+
+**Musical context**: This technique is iconic in electronic music - TB-303 bass synths, acid house, techno. It's what makes synths sound "alive" and "squelchy"!
+
+<Box>
+
+**Experiment:**
+- Try matching the speeds: both `.slow(4)` - sounds more synchronized
+- Try opposite speeds: `.slow(2)` and `.slow(7)` - creates polyrhythmic movement
+- Try `.resonance(saw.range(0, 15).slow(2))` for aggressive resonance ramps
+- Add `.shape()` automation: `.shape(sine.range(0, 0.6).slow(5))` for wavering distortion
+
+</Box>
+
+---
+
+## Step 7: Layering Multiple Melodies
+
+Now let's create texture by layering different melodic voices!
+
+<div style="margin: 2rem 0; padding: 1.5rem; background: #1a1a1a; border-radius: 8px; border-left: 4px solid #4CAF50;">
+  <h3 style="margin-top: 0; color: #4CAF50;">📺 Visual Explanation: Melody Layering</h3>
+  <p style="margin-bottom: 1rem;">See how multiple melodic lines create rich textures:</p>
+  
+  <VideoPlayer
+    src="/anim/videos/lesson02_layering/480p15/Lesson02LayeringScene.mp4"
+    caption="Animation shows: Single melody → slow() for harmony → Counter-melody → Bass layer → Complete texture"
+    enableChat={true}
+  />
+</div>
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.6)
+
+const melodyLead = p => p.s("sawtooth")
+  .attack(0.01).decay(0.25).sustain(0.4).release(0.4)
+  .lpf(2200)
+
+const myPiano = p => p.s("triangle")
+  .attack(0.01).decay(0.4).sustain(0.2).release(0.5)
+  .lpf(2000)
+
+const myBass = p => p.s("sawtooth")
+  .attack(0.01).decay(0.2).sustain(0.6).release(0.3)
+  .lpf(600)
+
+stack(
+  // Main melody
+  melodyLead(n("0 2 4 5 7 5 4 2")
+    .scale("C:major").transpose(12)
+    )
+    .gain(0.6),
+  
+  // Counter-melody (higher, slower)
+  myPiano(n("7 9 12 9").slow(2)
+    .scale("C:major").transpose(12)
+    )
+    .gain(0.5)
+    .pan(0.7),
+  
+  // Bass foundation
+  myBass(n("0 0 5 5")
+    .scale("C:major").transpose(12)
+    )
+    .add(-12)
+    .gain(0.7)
+    .pan(0.5)
+)`}
+/>
+
+**Try it:**
+Now you have three independent melodic layers creating a rich, full sound!
+
+> **What's happening?**
+> - **Three layers** each with different roles:
+>   - Main melody (`melodyLead`) - the featured voice
+>   - Counter-melody (`myPiano`) - harmonic support, higher and slower
+>   - Bass (`myBass`) - low foundation
+> - `.slow(2)` on counter-melody makes it **half-speed** (longer notes)
+> - `.pan(0.7)` and `.pan(0.5)` spread sounds in **stereo space** (left = 0, center = 0.5, right = 1)
+> - Different Sound Lab instruments keep each layer distinct (lead, piano, and bass voicings)
+> - Together they create **harmony** and **texture**
+
+**Musical insight**: Professional tracks often have 3-5 melodic layers:
+- **Lead** (featured melody)
+- **Pad** (sustained chords in background)
+- **Arp** (repeating pattern)
+- **Bass** (low foundation)
+
+<Box>
+
+**Experiment:**
+- Try `.pan(rand)` for random stereo placement on each note
+- Try `.s("square")` on the counter-melody for a different texture
+- Add a fourth layer playing chords: `n("0 4 7").scale("C:major").transpose(12)` (C major triad)
+- Try `.add(12)` on one layer to double it an octave higher
+
+**Stereo tips:**
+- Pan lead near center (0.4-0.6) - it's the star
+- Pan supporting elements wider (0.2, 0.8) - creates space
+- Keep bass centered (0.5) - low frequencies need to be focused
+
+</Box>
+
+---
+
+## Step 8: Creating Evolving Melodies with Signals
+
+Let's make a melody that changes which notes it plays over time!
+
+<div style="margin: 2rem 0; padding: 1.5rem; background: #1a1a1a; border-radius: 8px; border-left: 4px solid #FF9800;">
+  <h3 style="margin-top: 0; color: #FF9800;">📺 Visual Explanation: Evolving Patterns</h3>
+  <p style="margin-bottom: 1rem;">Watch how alternation creates variation:</p>
+  
+  <VideoPlayer
+    src="/anim/videos/lesson02_evolving/480p15/Lesson02EvolvingMelodiesScene.mp4"
+    caption="Animation shows: Repeating pattern → Angle brackets <> → Cycle-by-cycle alternation → Phrase evolution → Nested alternation"
+    enableChat={true}
+  />
+</div>
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.6)
+
+const melodyLead = p => p.s("sawtooth")
+  .attack(0.01).decay(0.25).sustain(0.4).release(0.4)
+  .lpf(2400)
+
+melodyLead(n("<0 2 4> <5 7 9> <4 2 0> <7 5 4>")
+  .scale("C:major").transpose(12)
+  )
+  .cutoff(sine.range(800, 2500).slow(4))
+  .gain(0.7)`}
+/>
+
+**Try it:**
+The melody evolves through four different phrases - it tells a story!
+
+> **What's happening?**
+> - `< >` (angle brackets) create **alternation** - like a playlist
+> - Each cycle, it plays the **next group**:
+>   - Cycle 1: `"0 2 4"` (ascending)
+>   - Cycle 2: `"5 7 9"` (higher, ascending)
+>   - Cycle 3: `"4 2 0"` (descending)
+>   - Cycle 4: `"7 5 4"` (descending from high)
+> - Then it **loops back** to the beginning
+> - This creates a **4-bar phrase** - like a verse or chorus structure
+> - The filter automation continues throughout, unifying the changes
+
+**Musical context**: Pop songs are built on repeating phrases (verse, chorus, verse, chorus). This technique lets you create those larger structures!
+
+<Box>
+
+**Experiment:**
+- Try `"<0 3 5> <7 10 12>"` for a 2-bar phrase
+- Try `"<0!8> <5!8> <7!8>"` to hold each note for a full cycle (! repeats)
+- Combine with rhythm: `"<[0 2]*2 4> <5 [7 9] 7>"`
+- Try `"<0 2 4> <~ 5 7>"` to add rests in certain cycles
+
+</Box>
+
+---
+
+## Step 9: Building a Complete Melodic Piece
+
+Let's combine everything into a full composition with melody, harmony, bass, and automation!
+
+<div style="margin: 2rem 0; padding: 1.5rem; background: #1a1a1a; border-radius: 8px; border-left: 4px solid #2196F3;">
+  <h3 style="margin-top: 0; color: #2196F3;">📺 Visual Explanation: Complete Composition</h3>
+  <p style="margin-bottom: 1rem;">See how all elements combine into a full piece:</p>
+  
+  <VideoPlayer
+    src="/anim/videos/lesson02_complete_piece/480p15/Lesson02CompletePieceScene.mp4"
+    caption="Animation shows: Building harmony layer → Adding melody → Adding bass → Complete texture with automation"
+    enableChat={true}
+  />
+</div>
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.65)
+
+const melodyLead = p => p.s("sawtooth")
+  .attack(0.01).decay(0.25).sustain(0.4).release(0.4)
+  .lpf(2400)
+
+const arpPluck = p => p.s("triangle")
+  .attack(0.01).decay(0.2).sustain(0.2).release(0.3)
+  .lpf(2500)
+
+const richPad = p =>
+  stack(
+    p.s("sine").attack(0.5).decay(0.3).sustain(0.6).release(1.0).gain(0.4),
+    p.s("triangle").attack(0.6).decay(0.3).sustain(0.5).release(1.0).lpf(1800).gain(0.3),
+    p.s("sawtooth").attack(0.8).decay(0.4).sustain(0.4).release(1.2).lpf(2500).gain(0.2)
+  )
+
+const myBass = p => p.s("sawtooth")
+  .attack(0.01).decay(0.2).sustain(0.6).release(0.3)
+  .lpf(600)
+
+stack(
+  // Lead melody - alternating phrases
+  melodyLead(n("<0 2 4 5> <7 5 4 2> <4 5 7 9> <7 5 4 0>")
+    .scale("C:major").transpose(12)
+    )
+    .cutoff(sine.range(1000, 3000).slow(4))
+    .resonance(sine.range(0, 5).slow(3))
+    .gain(0.55)
+    .pan(0.5),
+  
+  // Arpeggio layer - higher, faster
+  arpPluck(n("0 2 4 7").fast(2)
+    .scale("C:major").transpose(12)
+    )
+    .gain(0.4)
+    .pan(saw.range(0.3, 0.7).slow(4)),
+  
+  // Pad - sustained chords
+  richPad(n("0 4 7").scale("C:major").transpose(12)
+    )
+    .add(12)
+    .room(0.4)
+    .gain(0.35)
+    .pan(0.5),
+  
+  // Bass - foundation
+  myBass(n("<0!4 5!4> <0!4 5!4>")
+    .scale("C:major").transpose(12)
+    )
+    .add(-12)
+    .cutoff(800)
+    .gain(0.65)
+    .pan(0.5)
+)`}
+/>
+
+**Try it:**
+This is a complete piece! It has structure, movement, harmony, and evolution.
+
+> **What's happening?**
+> - **Four distinct layers**, each with a purpose:
+>   1. **Lead** - main melody with filter automation
+>   2. **Arpeggio** - fast repeating pattern (`.fast(2)` doubles speed) using a plucky Sound Lab voice
+>   3. **Pad** - sustained chord (0, 4, 7 = C major chord) using the layered Sound Lab pad
+>   4. **Bass** - alternates between root and fifth (0 and 5) using the Sound Lab bass
+> - **Multiple automation techniques**:
+>   - Filter sweeps on lead (`.cutoff()`, `.resonance()`)
+>   - Panning movement on arp (`.pan(saw.range()...)`)
+>   - `.room(0.4)` on pad adds space/depth
+> - **Structural variation**: Lead uses 4-bar phrases, bass uses 2-bar patterns
+> - Together they create a **rich, evolving texture**
+
+**Production insight**: Notice how each layer occupies different:
+- **Frequency ranges**: Bass (low), pad (mid), lead (mid-high), arp (high)
+- **Rhythmic densities**: Bass (slow), lead (medium), arp (fast)
+- **Stereo positions**: Some centered, some moving
+- This is **arrangement** - giving each element its own space!
+
+<Box>
+
+**Experiment:**
+- Remove one layer at a time to hear its contribution
+- Try `.scale("C:minor").transpose(12)` on everything for a darker mood
+- Add `.degradeBy(0.3)` to the arp for glitchy texture
+- Try `.sometimes(x => x.fast(2))` on the lead for occasional fast runs
+- Add a drum groove from Lesson 1!
+
+</Box>
+
+---
+
+## Step 10: Adding Probability and Variation
+
+Let's make the piece more organic with controlled randomness!
+
+<div style="margin: 2rem 0; padding: 1.5rem; background: #1a1a1a; border-radius: 8px; border-left: 4px solid #E91E63;">
+  <h3 style="margin-top: 0; color: #E91E63;">📺 Visual Explanation: Probability & Randomness</h3>
+  <p style="margin-bottom: 1rem;">Watch how controlled randomness creates organic variation:</p>
+  
+  <VideoPlayer
+    src="/anim/videos/lesson02_probability/480p15/Lesson02ProbabilityScene.mp4"
+    caption="Animation shows: Fixed pattern → Question mark (?) probability → Custom probabilities → sometimes() function"
+    enableChat={true}
+  />
+</div>
+
+<MiniRepl
+  client:visible
+  tune={`setcps(0.65)
+
+const melodyLead = p => p.s("sawtooth")
+  .attack(0.01).decay(0.25).sustain(0.4).release(0.4)
+  .lpf(2400)
+
+const arpPluck = p => p.s("triangle")
+  .attack(0.01).decay(0.2).sustain(0.2).release(0.3)
+  .lpf(2500)
+
+const richPad = p =>
+  stack(
+    p.s("sine").attack(0.5).decay(0.3).sustain(0.6).release(1.0).gain(0.4),
+    p.s("triangle").attack(0.6).decay(0.3).sustain(0.5).release(1.0).lpf(1800).gain(0.3),
+    p.s("sawtooth").attack(0.8).decay(0.4).sustain(0.4).release(1.2).lpf(2500).gain(0.2)
+  )
+
+const myBass = p => p.s("sawtooth")
+  .attack(0.01).decay(0.2).sustain(0.6).release(0.3)
+  .lpf(600)
+
+stack(
+  // Lead with occasional variations
+  melodyLead(n("<0 2 4 5> <7 5 4 2> <4 5 7 9> <7 5 4 0>")
+    .scale("C:major").transpose(12)
+    )
+    .cutoff(sine.range(1000, 3000).slow(4))
+    .resonance(sine.range(0, 5).slow(3))
+    .gain(0.55)
+    .sometimesBy(0.3, x => x.add(7)),
+  
+  // Arpeggio with random degradation
+  arpPluck(n("0 2 4 7").fast(2)
+    .scale("C:major").transpose(12)
+    )
+    .gain(0.4)
+    .degradeBy(0.2)
+    .pan(saw.range(0.3, 0.7).slow(4)),
+  
+  // Pad with occasional octave jumps
+  richPad(n("0 4 7").scale("C:major").transpose(12)
+    )
+    .add(12)
+    .room(0.4)
+    .gain(0.35)
+    .sometimes(x => x.add(12)),
+  
+  // Bass with rhythmic variations
+  myBass(n("<0!4 5!4> <0!4 5!4>")
+    .scale("C:major").transpose(12)
+    )
+    .add(-12)
+    .cutoff(800)
+    .gain(0.65)
+    .sometimesBy(0.15, x => x.fast(2))
+)`}
+/>
+
+**Try it:**
+Now it sounds more alive and less robotic - each cycle is slightly different!
+
+> **What's happening?**
+> - `.sometimesBy(0.3, x => x.add(7))` - **30% chance** to transpose lead up by 7 semitones
+> - `.degradeBy(0.2)` - **randomly removes 20%** of arp notes (creates space)
+> - `.sometimes(x => x.add(12))` - **occasionally** shifts pad up an octave
+> - `.sometimesBy(0.15, x => x.fast(2))` - **15% chance** bass plays double-time
+> - These **probability-based variations** make it less predictable
+> - It stays recognizable but never exactly the same!
+
+**Why this matters**: Humans don't play perfectly. Adding controlled randomness makes electronic music feel more organic and less mechanical.
+
+<Box>
+
+**Experiment:**
+- Try `.sometimesBy(0.5, ...)` for more variation (50% chance)
+- Try `.often(x => x.rev)` to reverse patterns frequently
+- Try `.rarely(x => x.ply(2))` to occasionally double notes
+- Combine effects: `.sometimes(x => x.fast(2).gain(0.3))` - fast AND quiet
+
+**Probability functions:**
+- `.always()` - 100% (every time)
+- `.often()` - 75%
+- `.sometimes()` - 50%
+- `.rarely()` - 25%
+- `.never()` - 0%
+- `.sometimesBy(0.3, ...)` - custom percentage
+
+</Box>
+
+---
+
+## What You Learned
+
+Amazing work! You've gone from basic melodies to complex, evolving compositions. Let's recap your new superpowers:
+
+### 🎹 Note and Scale Fundamentals
+✅ **`n()`** - Playing pitches with numbers (0 = C, 12 = one octave up)
+✅ **`.scale()`** - Mapping numbers to musical scales (`"C:major"`, `"A:minor"`, etc.)
+✅ **`.add()`** - Transposing melodies up or down (`.add(12)` = up one octave)
+✅ **Scale types** - Major (happy), minor (sad), pentatonic (simple), dorian (jazzy)
+
+### 🎛️ Automation and Movement
+✅ **Signal automation** - Using `sine`, `saw`, `square` to move parameters over time
+✅ **`.range()`** - Setting min/max values for automation (`sine.range(500, 3000)`)
+✅ **`.slow()`** - Controlling automation speed (`.slow(4)` = 4 cycles per wave)
+✅ **Multiple automation** - Sweeping cutoff, resonance, gain, pan simultaneously
+
+### 🎼 Composition Techniques
+✅ **`stack()`** - Layering melodies, bass, pads, arps together
+✅ **Phrase structure** - Using `<>` to create evolving sections (verse, chorus)
+✅ **`.pan()`** - Stereo placement (0 = left, 0.5 = center, 1 = right)
+✅ **Harmonic roles** - Lead, counter-melody, pad, bass working together
+
+### 🎲 Variation and Probability
+✅ **`.sometimesBy()`** - Controlled randomness with percentages
+✅ **`.degradeBy()`** - Random note removal for texture
+✅ **`.sometimes()`, `.often()`, `.rarely()`** - Frequency-based variation
+✅ **Combining transformations** - Chaining effects for complex variations
+
+### 🧠 Big Picture Understanding
+
+**You now understand**: Melody is **pitch + rhythm + time + variation**. Electronic music isn't static - it's about:
+
+1. **Layering** - Multiple voices creating harmony and texture
+2. **Automation** - Parameters evolving to maintain interest
+3. **Structure** - Using patterns and alternation to build larger forms
+4. **Controlled chaos** - Balancing repetition with surprise
+
+**The composer's mindset**: You're not just writing notes - you're **sculpting sound over time**. Every automation curve, every probability, every layer is a creative choice that shapes the listener's experience.
+
+Ready to add chords and harmony? Continue to [Lesson 04 - Harmony](/lesson-04-harmony)!
+
+---
+
+## 🎓 Further Exploration
+
+Want to dive deeper? Try these resources:
+
+- **Strudel Note Functions**: Full reference for [note patterns and scales](https://strudel.cc/learn/notes)
+- **Signal Automation**: Deep dive into [signals and modulation](https://strudel.cc/learn/signals)
+- **Scales Reference**: Explore [all available scales](https://strudel.cc/learn/scales)
+- **Music Theory Basics**: Learn about [intervals and harmony](https://www.musictheory.net/)
+
+### 💡 Project Ideas
+
+1. **Melody Study**: Transcribe a simple melody from a favorite song using `n()` and `.scale()`
+2. **Automation Showcase**: Create a piece where automation is the main feature (wild filter sweeps, moving pans)
+3. **Minimalism**: Build a piece with just 3-4 notes but rich automation and layering
+4. **Call and Response**: Create two melodies that "answer" each other using `<>` alternation
+5. **Genre Exploration**: Make a trance lead (saw + resonance), a dubstep bass (sine + cutoff), or a jazz melody (dorian scale)
+
+**Remember**: Every great melody started with someone experimenting. Trust your ears, try weird combinations, and don't be afraid to break the "rules"!

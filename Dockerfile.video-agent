@@ -1,0 +1,20 @@
+# Dockerfile for Video Agent Server (Copilot SDK)
+FROM python:3.12-slim
+
+WORKDIR /app
+
+# Install server dependencies (copilot-sdk is volume-mounted at runtime)
+RUN pip install --no-cache-dir \
+    fastapi \
+    uvicorn[standard] \
+    pydantic \
+    python-dotenv \
+    python-dateutil \
+    typing-extensions
+
+# Copy application code
+COPY copilot_video_agent_server.py ./
+
+EXPOSE 9915
+
+CMD ["uvicorn", "copilot_video_agent_server:app", "--host", "0.0.0.0", "--port", "9915"]

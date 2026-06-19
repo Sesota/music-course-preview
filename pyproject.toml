@@ -1,0 +1,41 @@
+[tool.pytest.ini_options]
+filterwarnings = ["ignore:.*U.*mode is deprecated:DeprecationWarning"]
+
+[tool.black]
+line-length = 79
+preview = true
+
+[tool.isort]
+profile = "black"
+line_length = 79
+
+[tool.poetry]
+authors = []
+description = ""
+name = "music-course"
+version = "0.1.0"
+package-mode = false
+
+[tool.poetry.dependencies]
+python = ">=3.12,<3.13"
+manim = "^0.19.0"
+pydantic = "^2.0.0"
+click = "^8.0.0"
+fastapi = "^0.115.5"
+uvicorn = "^0.32.0"
+python-dotenv = "^1.2.1"
+
+[tool.poetry.scripts]
+gen-vid = "video_dsl.cli:main"
+
+[tool.poetry.group.dev]
+optional = true
+
+[tool.poetry.group.dev.dependencies]
+# core-dev is an internal framework lib (private registry, not on PyPI);
+# omitted from this public preview.
+pre-commit = "^3.6.2"
+
+[build-system]
+build-backend = "poetry.core.masonry.api"
+requires = ["poetry-core"]

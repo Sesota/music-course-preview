@@ -1,0 +1,125 @@
+"""
+Lesson 02 Step 7: Layering Melodies
+Shows how multiple melodic lines create rich textures
+"""
+
+from anim.video_dsl import Video, Scene, Audio
+from anim.video_dsl.actions import Write, FadeIn
+from anim.video_dsl.components import CodeBlock, PianoRoll, LayerStack
+from anim.video_dsl.runtime import DeclarativeScene
+
+video = Video(
+    title="Lesson 02 Step 7 · Layering Melodies",
+    duration=50,
+    pattern='stack(note("0 2 4 5").slow(2), note("7 5 4 2"), note("0").octave(2))',
+    audio=Audio(pattern_file="", voiceover_service="gtts"),
+)
+
+video.scenes = [
+    Scene(
+        name="intro",
+        duration=8,
+        voiceover="Multiple melodies playing together create harmony and texture. Let's build layers.",
+        visuals=[
+            Write(
+                target=CodeBlock(code='note("0 2 4 5")'),
+                duration=2.0
+            ),
+            FadeIn(
+                target=PianoRoll(
+                    notes=[0, 2, 4, 5],
+                    scale="C:major",
+                    color="#5cb3ff",
+                    label="Main Melody"
+                ),
+                duration=2.0
+            )
+        ]
+    ),
+    
+    Scene(
+        name="slow_top_layer",
+        duration=12,
+        voiceover="The slow function makes notes last longer. Slow 2 means each note takes two cycles.",
+        visuals=[
+            FadeIn(
+                target=CodeBlock(code='note("0 2 4 5").slow(2)'),
+                duration=2.0
+            ),
+            FadeIn(
+                from_obj=PianoRoll(
+                    notes=[0, 2, 4, 5],
+                    durations=[1, 1, 1, 1],
+                    scale="C:major"
+                ),
+                to_obj=PianoRoll(
+                    notes=[0, 2, 4, 5],
+                    durations=[2, 2, 2, 2],
+                    scale="C:major",
+                    color="#5cb3ff",
+                    show_duration_lines=True
+                ),
+                duration=3.0
+            )
+        ]
+    ),
+    
+    Scene(
+        name="add_counter_melody",
+        duration=15,
+        voiceover="A counter-melody moves in the opposite direction. While the first melody rises slowly, this one dances quickly.",
+        visuals=[
+            Write(
+                target=CodeBlock(code='note("7 5 4 2")'),
+                duration=2.0
+            ),
+            FadeIn(
+                target=PianoRoll(
+                    notes=[7, 5, 4, 2],
+                    scale="C:major",
+                    color="#FF6B6B",
+                    label="Counter-melody",
+                    position_middle=True
+                ),
+                duration=2.0
+            ),
+            FadeIn(
+                target=LayerStack(
+                    layers=[
+                        {"notes": [0, 2, 4, 5], "durations": [2, 2, 2, 2], "color": "#5cb3ff"},
+                        {"notes": [7, 5, 4, 2], "durations": [1, 1, 1, 1], "color": "#FF6B6B"}
+                    ],
+                    show_interaction=True
+                ),
+                duration=3.0
+            )
+        ]
+    ),
+    
+    Scene(
+        name="add_bass",
+        duration=15,
+        voiceover="Adding bass completes the texture. Now we have slow harmony, fast melody, and deep foundation.",
+        visuals=[
+            Write(
+                target=CodeBlock(code='stack(\n  note("0 2 4 5").slow(2),\n  note("7 5 4 2"),\n  note("0").octave(2)\n)'),
+                duration=3.0
+            ),
+            FadeIn(
+                target=LayerStack(
+                    layers=[
+                        {"notes": [0, 2, 4, 5], "durations": [2, 2, 2, 2], "color": "#5cb3ff", "label": "Harmony"},
+                        {"notes": [7, 5, 4, 2], "durations": [1, 1, 1, 1], "color": "#FF6B6B", "label": "Melody"},
+                        {"notes": [0], "octave": 2, "color": "#9C27B0", "label": "Bass"}
+                    ],
+                    show_complete_texture=True
+                ),
+                duration=4.0
+            )
+        ]
+    )
+]
+
+
+class Lesson02LayeringScene(DeclarativeScene):
+    video = video
